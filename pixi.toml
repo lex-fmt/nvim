@@ -1,0 +1,94 @@
+# pixi workspace — seeded by `shipit install` (the managed blocks below
+# need a valid manifest). Consumer-owned from here on: edit freely.
+[workspace]
+name = "nvim"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+
+[tasks]
+# >>> shipit-managed test task (do not edit; regenerate via `shipit install`) >>>
+test = "./bin/shipit test"
+# <<< shipit-managed test task <<<
+# >>> shipit-managed tasks (do not edit; regenerate via `shipit install`) >>>
+changelog = "./bin/shipit changelog"
+lint = "./bin/shipit lint"
+logs = "./bin/shipit logs"
+provision-lexd = "./bin/shipit provision lexd"
+# <<< shipit-managed tasks <<<
+
+# The wf-checks TEST LANE's run (ADP02-WS03) — NOT the managed bare `test`
+# task above (`./bin/shipit test` dispatches a toolchain leg, and nvim declares
+# none): this repo's real suite is the headless-neovim harness the legacy
+# nvim-plugin-ci.yml@v3 ran (`cd test && bash run_tests.sh`). The lane
+# SELF-PROVISIONS, because the wf-checks checkout has no submodule support and a
+# hosted runner carries neither the neovim editor nor the runtime deps:
+#   - init the `comms` submodule (the theme-sync check reads it);
+#   - fetch a recent neovim EDITOR (conda-forge's `neovim` is the pynvim
+#     client, not the editor — see app-bin/ci-provision-nvim.sh);
+#   - app-bin/ci-fetch-deps.sh downloads the pinned lexd-lsp + tree-sitter
+#     grammar and bridges them to the paths the harness expects
+#     (/usr/local/bin/lexd-lsp, /tmp/tree-sitter-lex) — the plugin's runtime
+#     deps, fetched exactly as a user install would (NOT a release concern);
+#   - run the harness with the fetched nvim on PATH ($PIXI_PROJECT_ROOT is
+#     pixi's repo root, stable regardless of cwd).
+# Idempotent and laptop-runnable: `pixi run --locked test-full`.
+test-full = "git submodule update --init --recursive && app-bin/ci-provision-nvim.sh && app-bin/ci-fetch-deps.sh && cd test && TERM=dumb LEX_TREESITTER_PATH=/tmp/tree-sitter-lex PATH=\"$PIXI_PROJECT_ROOT/.nvim/bin:$PATH\" bash run_tests.sh"
+
+[feature.lint.dependencies]
+# >>> shipit-managed lint deps (do not edit; regenerate via `shipit install`) >>>
+# The fleet-pinned lint toolchain (docs/legacy-prd/adoption.md in the
+# arthur-debert/shipit repo: the managed set owns the consumer environment).
+# Canonical versions live HERE — a bump is one data edit, rolled fleet-wide on
+# each consumer's next `shipit install` reconcile.
+ruff = "0.15.*"
+# shellcheck is PINNED DOWN to 0.10.* (not 0.11): shellcheck 0.11.0 has an SC2218
+# reaching-definitions false positive — a call to an EARLIER-defined function is
+# flagged "defined later" when a subshell (`$(...)`, a pipeline component, `<(...)`)
+# sits near the call, reddening the hermetic gate on CORRECT code across 5+ fleet
+# repos. 0.11.0 is the latest upstream (no fixed 0.11.x yet); restore 0.11+ when
+# upstream fixes it.
+shellcheck = "0.10.*"
+# conda-forge name for the `shfmt` binary
+go-shfmt = "3.*"
+yamllint = "1.38.*"
+prettier = "3.8.*"
+markdownlint-cli = "0.49.*"
+# GitHub Actions workflow gate — the actions Lang of `shipit lint` (TOL01-WS04)
+actionlint = "1.7.*"
+lefthook = "2.1.*"
+# <<< shipit-managed lint deps <<<
+
+[feature.lint.tasks]
+# The wf-checks LINT LANE's run (ADP02-WS03): the lint toolchain
+# (ruff/shfmt/prettier/markdownlint/actionlint/yamllint) lives in THIS feature's
+# env, so the lane task must resolve into the lint env — the managed bare `lint`
+# task runs in the default env where none of those tools exist on a hosted
+# runner, and cannot provision lexd for the lex Lang (`shipit lint` runs `lexd
+# check` over the committed *.lex docs). `provision lexd` inline lands lexd in
+# this env's prefix, idempotent. Defined ONLY in this feature, so it exists in
+# EXACTLY ONE env and bare `pixi run --locked lint-full` resolves unambiguously.
+lint-full = { cmd = "./bin/shipit provision lexd && ./bin/shipit lint" }
+
+[environments]
+# >>> shipit-managed environments (do not edit; regenerate via `shipit install`) >>>
+lint = ["lint"]
+# <<< shipit-managed environments <<<
+
+[dependencies]
+# >>> shipit-managed launcher deps (do not edit; regenerate via `shipit install`) >>>
+# The pinned `bin/shipit` launcher's one prerequisite (#758, TOL02-WS17
+# #794): every workflow block (wf-checks and the whole wf-release family)
+# runs `pixi run --locked ./bin/shipit ...`, and the ADR-0033 launcher
+# resolves the repo's shipit pin via `uv tool run` — but hosted runners do
+# not carry uv, so without this block the very first `./bin/shipit` dies 127
+# before any verb runs. Provisioned from conda-forge under setup-pixi's
+# lockfile-keyed cache (the #582 doctrine; the spike measured the launcher's
+# uv resolve at 5s cold / 0-3s warm riding this env — no extra cache step).
+# Anchored under [dependencies] — the DEFAULT env — because that is exactly
+# the PATH a bare `pixi run --locked <task>` resolves. Pinned to the minor
+# line of Layer 0's UV_PIN (bin/setup-dev-env.sh), so dev machines and CI
+# provision the same uv; a lockstep drift test (tests/test_install.py) fails
+# when the two move apart. `uv build` (the python bundle composition) rides
+# this same entry.
+uv = "0.11.*"
+# <<< shipit-managed launcher deps <<<

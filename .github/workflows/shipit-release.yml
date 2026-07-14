@@ -1,0 +1,133 @@
+name: shipit-release
+
+# nvim's shipit release caller (ADP02 one-off, umbrella arthur-debert/shipit#422)
+# — the WS09 BLESSED per-stage dispatch shape (ADR-0054, workflows.lex §8),
+# copied from arthur-debert/shipit's own shipit-release.yml: one
+# workflow_dispatch caller with a `stage` choice (full | prepare | build | sign
+# | publish), one job per stage, each a single `uses:` line against the matching
+# block, gated `if: inputs.stage == '...'`, forwarding
+# `version`/`tag`/`run-id`/`unsigned` verbatim. Routing ONLY (ADR-0040): the
+# release plan — matrix, live stages, the post-RC-guard endpoint set, required
+# secrets — is preflight's, computed inside the blocks; nothing is re-derived or
+# wired stage-to-stage here.
+#
+# Every ref is the FULL remote `arthur-debert/shipit/...@v1` form — never `./`
+# relative (which would resolve against THIS repo, where no blocks live), never
+# SHA-pinned (the fleet rides the advance-major-moved `v1`, ADR-0010).
+#
+# nvim's release surface is NOTES-ONLY (.shipit.toml [artifacts.nvim]) — the
+# shipit-documented zero-build case: no build leg, no bundle composition, no
+# platform matrix, ONE gh-release endpoint. `shipit release preflight` resolves
+# this plan to stages `preflight, prepare, publish` (0 matrix entries) — so only
+# `prepare` (tag + rolled CHANGELOG) and `publish` (gh-release carrying the
+# notes) have plan backing here. The `build` and `sign` choices stay offered
+# because this caller rides the blessed shape, never a trimmed variant;
+# preflight refuses them for a plan that carries no build/sign stage. nvim is a
+# LEAF — nothing depends on it — so there is NO notify-downstreams endpoint and
+# NO downstream cascade FROM here (contrast tree-sitter-lex, an upstream that
+# dispatches into its consumers). The cross-repo cascade RECEIVER
+# (on-upstream-released.yml) is a SEPARATE concern, untouched by this cutover.
+#
+# Secrets — exactly the plan-required set (preflight: secrets = RELEASE_TOKEN):
+#   RELEASE_TOKEN  prepare's tag+branch push through the ruleset (a GITHUB_TOKEN
+#                  push would not re-trigger workflows).
+# gh-release rides the workflow's own GITHUB_TOKEN (no registry entry). No
+# DOWNSTREAM_DISPATCH_TOKEN (no notify-downstreams endpoint) and no Apple signing
+# set (no sign stage; preflight refuses a break-glass `--unsigned` on it).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: >-
+          The release version, consumed by `full`/`prepare`: a bare semver
+          (1.0.0, 1.0.0-release-rc) or a bump word (major|minor|patch).
+          Ignored by the tag-dispatched stages.
+        required: false
+        type: string
+      stage:
+        description: >-
+          What to dispatch: the full composed chain (default) or ONE
+          independently re-runnable stage block (per-stage dispatch, ADR-0054).
+          `prepare` dispatches on `version`; `build`, `sign` and `publish` on
+          `tag` (+ `run-id` for the artifact-consuming stages).
+        required: false
+        type: choice
+        default: full
+        options:
+          - full
+          - prepare
+          - build
+          - sign
+          - publish
+      tag:
+        description: >-
+          The release tag (v<version>), consumed by the `build`/`sign`/`publish`
+          stage dispatches (ADR-0041: the version is read off the tag). Ignored
+          by `full`/`prepare`.
+        required: false
+        type: string
+      run-id:
+        description: >-
+          The SOURCE run id whose artifacts feed an artifact-consuming stage
+          dispatch (`sign`, `publish`) — one source run per dispatch
+          (workflows.lex §8). Ignored by the other stages.
+        required: false
+        type: string
+      unsigned:
+        description: >-
+          Break-glass: flip a signing plan to the unsigned path. Forwarded
+          verbatim; this repo's plan has no sign stage, so preflight refuses it
+          here — offered because this caller rides the blessed shape.
+        required: false
+        type: boolean
+        default: false
+
+# The standalone dispatch caller's grant (workflows.lex §8): `contents: write`
+# for prepare's push and publish's gh-release, `actions: read` for the cross-run
+# artifact downloads (`run-id` flips download-artifact onto the REST API). The
+# downloading blocks deliberately declare NO `permissions:` key — a called
+# workflow can only downgrade this token.
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: inputs.stage == 'full'
+    uses: arthur-debert/shipit/.github/workflows/wf-release.yml@v1
+    with:
+      version: ${{ inputs.version }}
+      unsigned: ${{ inputs.unsigned }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+  prepare:
+    if: inputs.stage == 'prepare'
+    uses: arthur-debert/shipit/.github/workflows/wf-prepare.yml@v1
+    with:
+      version: ${{ inputs.version }}
+      unsigned: ${{ inputs.unsigned }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+  build:
+    if: inputs.stage == 'build'
+    uses: arthur-debert/shipit/.github/workflows/wf-build.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+
+  sign:
+    if: inputs.stage == 'sign'
+    uses: arthur-debert/shipit/.github/workflows/wf-sign-mac.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      run-id: ${{ inputs.run-id }}
+
+  publish:
+    if: inputs.stage == 'publish'
+    uses: arthur-debert/shipit/.github/workflows/wf-publish.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      run-id: ${{ inputs.run-id }}
+      unsigned: ${{ inputs.unsigned }}

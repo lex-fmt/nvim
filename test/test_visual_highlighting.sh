@@ -11,19 +11,19 @@ LEX_FILE="${1:-comms/specs/benchmark/050-lsp-fixture.lex}"
 
 # Make file path absolute if relative
 if [[ ! "$LEX_FILE" = /* ]]; then
-    LEX_FILE="$PLUGIN_DIR/$LEX_FILE"
+	LEX_FILE="$PLUGIN_DIR/$LEX_FILE"
 fi
 
 if [ ! -f "$LEX_FILE" ]; then
-    echo "Error: File not found: $LEX_FILE"
-    exit 1
+	echo "Error: File not found: $LEX_FILE"
+	exit 1
 fi
 
 # Create temp lua script with LSP and semantic tokens enabled
 TEMP_SCRIPT=$(mktemp /tmp/nvim_visual_XXXXXX.lua)
 trap 'rm -f "$TEMP_SCRIPT"' EXIT
 
-cat > "$TEMP_SCRIPT" <<'EOF'
+cat >"$TEMP_SCRIPT" <<'EOF'
 local plugin_dir = "PLUGIN_DIR_PLACEHOLDER"
 vim.opt.rtp:prepend(plugin_dir)
 

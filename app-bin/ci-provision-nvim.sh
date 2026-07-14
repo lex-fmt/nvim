@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Provision a recent neovim EDITOR for the shipit test lane.
+#
+# wf-checks runs the test lane as `pixi run --locked test-full` on a hosted
+# runner where nothing outside pixi exists. The conda-forge `neovim` package is
+# the pynvim CLIENT library, NOT the editor, so the editor cannot ride the pixi
+# env — it is fetched here instead (the fleet's "self-provision inside the lane"
+# pattern; app-bin/ci-fetch-deps.sh does the same for lexd-lsp + the grammar).
+#
+# The headless test harness (test/run_tests.sh) drives `nvim --headless -l
+# <script>.lua`, and `-l` (execute a Lua script) needs neovim >= 0.9 — the pin
+# below is a recent stable well past that floor. Idempotent: a second run with
+# the editor already unpacked is a no-op.
+
+set -euo pipefail
+
+NVIM_VERSION="${NVIM_VERSION:-v0.12.4}"
+DEST="${NVIM_DEST:-$PWD/.nvim}"
+
+if [ -x "$DEST/bin/nvim" ]; then
+	echo "neovim already provisioned: $("$DEST/bin/nvim" --version | head -1)"
+	exit 0
+fi
+
+# Map the host arch to neovim's release asset naming (v0.11+ uses
+# nvim-linux-<arch>.tar.gz). Only linux runners run this lane.
+case "$(uname -m)" in
+x86_64 | amd64) arch=x86_64 ;;
+aarch64 | arm64) arch=arm64 ;;
+*)
+	echo "ci-provision-nvim: unsupported arch $(uname -m)" >&2
+	exit 1
+	;;
+esac
+
+asset="nvim-linux-${arch}.tar.gz"
+url="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/${asset}"
+
+echo "Fetching neovim ${NVIM_VERSION} (${asset})"
+mkdir -p "$DEST"
+curl -fsSL "$url" | tar -xz -C "$DEST" --strip-components=1
+
+"$DEST/bin/nvim" --version | head -1
+echo "Provisioned neovim to $DEST/bin/nvim"

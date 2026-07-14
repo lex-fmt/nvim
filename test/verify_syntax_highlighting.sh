@@ -13,12 +13,12 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 # Make file path absolute if relative
 if [[ ! "$FILE" = /* ]]; then
-    FILE="$PROJECT_ROOT/$FILE"
+	FILE="$PROJECT_ROOT/$FILE"
 fi
 
 if [ ! -f "$FILE" ]; then
-    echo "Error: File not found: $FILE"
-    exit 1
+	echo "Error: File not found: $FILE"
+	exit 1
 fi
 
 echo "Testing syntax highlighting for: $FILE"
@@ -29,7 +29,7 @@ echo ""
 TEMP_SCRIPT=$(mktemp /tmp/nvim_syntax_verify_XXXXXX.lua)
 trap 'rm -f "$TEMP_SCRIPT"' EXIT
 
-cat > "$TEMP_SCRIPT" <<EOF
+cat >"$TEMP_SCRIPT" <<EOF
 -- Open the file
 vim.cmd("edit $FILE")
 
