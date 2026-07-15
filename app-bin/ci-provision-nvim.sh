@@ -18,12 +18,22 @@ NVIM_VERSION="${NVIM_VERSION:-v0.12.4}"
 DEST="${NVIM_DEST:-$PWD/.nvim}"
 
 if [ -x "$DEST/bin/nvim" ]; then
-	echo "neovim already provisioned: $("$DEST/bin/nvim" --version | head -1)"
+	echo "neovim already provisioned: $("$DEST/bin/nvim" --version | head -n 1)"
 	exit 0
 fi
 
-# Map the host arch to neovim's release asset naming (v0.11+ uses
-# nvim-linux-<arch>.tar.gz). Only linux runners run this lane.
+# Map the host OS and arch to neovim's release asset naming (v0.11+ uses
+# nvim-<os>-<arch>.tar.gz). CI runs this lane on linux; OS detection also keeps
+# it runnable on a macOS developer laptop (osx-arm64 is a pixi platform).
+case "$(uname -s)" in
+Linux) os=linux ;;
+Darwin) os=macos ;;
+*)
+	echo "ci-provision-nvim: unsupported OS $(uname -s)" >&2
+	exit 1
+	;;
+esac
+
 case "$(uname -m)" in
 x86_64 | amd64) arch=x86_64 ;;
 aarch64 | arm64) arch=arm64 ;;
@@ -33,12 +43,12 @@ aarch64 | arm64) arch=arm64 ;;
 	;;
 esac
 
-asset="nvim-linux-${arch}.tar.gz"
+asset="nvim-${os}-${arch}.tar.gz"
 url="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/${asset}"
 
 echo "Fetching neovim ${NVIM_VERSION} (${asset})"
 mkdir -p "$DEST"
 curl -fsSL "$url" | tar -xz -C "$DEST" --strip-components=1
 
-"$DEST/bin/nvim" --version | head -1
+"$DEST/bin/nvim" --version | head -n 1
 echo "Provisioned neovim to $DEST/bin/nvim"
