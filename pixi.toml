@@ -30,9 +30,12 @@ provision-lexd = "./bin/shipit provision lexd"
 #     (/usr/local/bin/lexd-lsp, /tmp/tree-sitter-lex) — the plugin's runtime
 #     deps, fetched exactly as a user install would (NOT a release concern);
 #   - run the harness with the fetched nvim on PATH ($PIXI_PROJECT_ROOT is
-#     pixi's repo root, stable regardless of cwd).
+#     pixi's repo root, stable regardless of cwd). $HOME/.local/bin is also
+#     prepended because ci-fetch-deps.sh installs lexd-lsp THERE when
+#     /usr/local/bin is not writable and passwordless sudo is unavailable (the
+#     dev-laptop path) — without it the harness would not find lexd-lsp.
 # Idempotent and laptop-runnable: `pixi run --locked test-full`.
-test-full = "git submodule update --init --recursive && app-bin/ci-provision-nvim.sh && app-bin/ci-fetch-deps.sh && cd test && TERM=dumb LEX_TREESITTER_PATH=/tmp/tree-sitter-lex PATH=\"$PIXI_PROJECT_ROOT/.nvim/bin:$PATH\" bash run_tests.sh"
+test-full = "git submodule update --init --recursive && app-bin/ci-provision-nvim.sh && app-bin/ci-fetch-deps.sh && cd test && TERM=dumb LEX_TREESITTER_PATH=/tmp/tree-sitter-lex PATH=\"$PIXI_PROJECT_ROOT/.nvim/bin:$HOME/.local/bin:$PATH\" bash run_tests.sh"
 
 [feature.lint.dependencies]
 # >>> shipit-managed lint deps (do not edit; regenerate via `shipit install`) >>>

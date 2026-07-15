@@ -15,7 +15,11 @@
 set -euo pipefail
 
 NVIM_VERSION="${NVIM_VERSION:-v0.12.4}"
-DEST="${NVIM_DEST:-$PWD/.nvim}"
+# Anchor the editor under the pixi repo root when available, so the destination
+# here and the PATH the `test-full` task prepends ($PIXI_PROJECT_ROOT/.nvim/bin)
+# always agree regardless of the cwd the task was invoked from; fall back to
+# $PWD for a standalone (non-pixi) run.
+DEST="${NVIM_DEST:-${PIXI_PROJECT_ROOT:-$PWD}/.nvim}"
 
 if [ -x "$DEST/bin/nvim" ]; then
 	echo "neovim already provisioned: $("$DEST/bin/nvim" --version | head -n 1)"
