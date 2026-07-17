@@ -6,13 +6,13 @@
 set -e
 
 if [ $# -ne 3 ]; then
-    echo "Usage: $0 <file.lex> <line,col> <lua_command>"
-    echo ""
-    echo "Examples:"
-    echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 5,48 'vim.lsp.buf.hover()'"
-    echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 12,5 'vim.lsp.buf.document_symbol()'"
-    echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 1,0 'vim.lsp.buf_request_sync(0, \"textDocument/semanticTokens/full\", {textDocument = vim.lsp.util.make_text_document_params()}, 2000)'"
-    exit 1
+	echo "Usage: $0 <file.lex> <line,col> <lua_command>"
+	echo ""
+	echo "Examples:"
+	echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 5,48 'vim.lsp.buf.hover()'"
+	echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 12,5 'vim.lsp.buf.document_symbol()'"
+	echo "  $0 comms/specs/benchmark/050-lsp-fixture.lex 1,0 'vim.lsp.buf_request_sync(0, \"textDocument/semanticTokens/full\", {textDocument = vim.lsp.util.make_text_document_params()}, 2000)'"
+	exit 1
 fi
 
 LEX_FILE="$1"
@@ -20,7 +20,7 @@ POSITION="$2"
 LUA_COMMAND="$3"
 
 # Parse position
-IFS=',' read -r LINE COL <<< "$POSITION"
+IFS=',' read -r LINE COL <<<"$POSITION"
 
 # Get script directory and project root
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,19 +28,19 @@ PLUGIN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Make file path absolute if relative
 if [[ ! "$LEX_FILE" = /* ]]; then
-    LEX_FILE="$PLUGIN_DIR/$LEX_FILE"
+	LEX_FILE="$PLUGIN_DIR/$LEX_FILE"
 fi
 
 if [ ! -f "$LEX_FILE" ]; then
-    echo "Error: File not found: $LEX_FILE"
-    exit 1
+	echo "Error: File not found: $LEX_FILE"
+	exit 1
 fi
 
 # Create temp lua script
 TEMP_SCRIPT=$(mktemp /tmp/nvim_lsp_XXXXXX.lua)
 trap 'rm -f "$TEMP_SCRIPT"' EXIT
 
-cat > "$TEMP_SCRIPT" <<'EOF'
+cat >"$TEMP_SCRIPT" <<'EOF'
 local plugin_dir = "PLUGIN_DIR_PLACEHOLDER"
 vim.opt.rtp:prepend(plugin_dir)
 

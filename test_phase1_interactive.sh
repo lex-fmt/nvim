@@ -33,27 +33,27 @@ echo -e "${BLUE}=== Lex Neovim Plugin - Phase 1 Manual Testing ===${NC}\n"
 
 # Check if lexd-lsp is running
 echo -e "${YELLOW}Checking lexd-lsp binary...${NC}"
-if ! command -v lexd-lsp &> /dev/null; then
-    echo -e "${RED}Error: lexd-lsp not found in PATH${NC}"
-    echo "Please build and install it first:"
-    echo "  cd lexd-lsp && cargo build --release"
-    echo "  # Add target/release to your PATH or install it"
-    exit 1
+if ! command -v lexd-lsp &>/dev/null; then
+	echo -e "${RED}Error: lexd-lsp not found in PATH${NC}"
+	echo "Please build and install it first:"
+	echo "  cd lexd-lsp && cargo build --release"
+	echo "  # Add target/release to your PATH or install it"
+	exit 1
 fi
 echo -e "${GREEN}✓ lexd-lsp found${NC}\n"
 
 # Check test file exists
 if [ ! -f "$TEST_FILE" ]; then
-    echo -e "${RED}Error: Test file not found: $TEST_FILE${NC}"
-    exit 1
+	echo -e "${RED}Error: Test file not found: $TEST_FILE${NC}"
+	exit 1
 fi
 
 echo -e "${BLUE}Test file: $TEST_FILE${NC}\n"
 
 # Function to wait for user
 wait_for_user() {
-    echo -e "\n${YELLOW}Press ENTER to continue...${NC}"
-    read -r
+	echo -e "\n${YELLOW}Press ENTER to continue...${NC}"
+	read -r
 }
 
 echo -e "${BLUE}=== Feature 1: Syntax Highlighting (Semantic Tokens) ===${NC}\n"
@@ -70,8 +70,8 @@ wait_for_user
 
 # Open with a brief help message
 nvim -c "echo 'Look for: sessions in bold, *bold*, _italic_, [refs] highlighted. Press :q to exit'" \
-     -c "sleep 2" \
-     "$TEST_FILE"
+	-c "sleep 2" \
+	"$TEST_FILE"
 
 echo -e "\n${GREEN}Did you see syntax highlighting? (colors/styles on different elements)${NC}"
 echo "1) Yes - everything looks good"
@@ -80,22 +80,22 @@ echo "3) Partial - some elements highlighted, others not"
 read -rp "Your answer (1/2/3): " answer
 
 case $answer in
-    1)
-        echo -e "${GREEN}✓ Syntax highlighting working!${NC}\n"
-        ;;
-    2)
-        echo -e "${RED}✗ Syntax highlighting NOT working${NC}"
-        echo "Troubleshooting steps:"
-        echo "  1. Check :LspInfo in nvim to see if lexd-lsp is attached"
-        echo "  2. Check :messages for errors"
-        echo "  3. Try :lua vim.lsp.buf.semantic_tokens_full()"
-        echo ""
-        ;;
-    3)
-        echo -e "${YELLOW}⚠ Partial highlighting - some elements missing${NC}"
-        echo "Note which elements are not highlighted and check the LSP implementation"
-        echo ""
-        ;;
+1)
+	echo -e "${GREEN}✓ Syntax highlighting working!${NC}\n"
+	;;
+2)
+	echo -e "${RED}✗ Syntax highlighting NOT working${NC}"
+	echo "Troubleshooting steps:"
+	echo "  1. Check :LspInfo in nvim to see if lexd-lsp is attached"
+	echo "  2. Check :messages for errors"
+	echo "  3. Try :lua vim.lsp.buf.semantic_tokens_full()"
+	echo ""
+	;;
+3)
+	echo -e "${YELLOW}⚠ Partial highlighting - some elements missing${NC}"
+	echo "Note which elements are not highlighted and check the LSP implementation"
+	echo ""
+	;;
 esac
 
 wait_for_user
@@ -117,7 +117,7 @@ echo "  4. Close with :q when done"
 wait_for_user
 
 nvim -c "echo 'Run the documentSymbol LSP request (see terminal for command). Press :q to exit'" \
-     "$TEST_FILE"
+	"$TEST_FILE"
 
 echo -e "\n${GREEN}Did you see a hierarchical list of symbols?${NC}"
 echo "1) Yes - saw sessions, definitions, etc. in a tree"
@@ -126,20 +126,20 @@ echo "3) Error - got an error message"
 read -rp "Your answer (1/2/3): " answer
 
 case $answer in
-    1)
-        echo -e "${GREEN}✓ Document symbols working!${NC}\n"
-        ;;
-    2)
-        echo -e "${RED}✗ Document symbols NOT working${NC}"
-        echo "Troubleshooting:"
-        echo "  1. Check if server supports it: :lua print(vim.lsp.get_active_clients()[1].server_capabilities.documentSymbolProvider)"
-        echo ""
-        ;;
-    3)
-        echo -e "${RED}✗ Error with document symbols${NC}"
-        echo "Check :messages and :LspLog for details"
-        echo ""
-        ;;
+1)
+	echo -e "${GREEN}✓ Document symbols working!${NC}\n"
+	;;
+2)
+	echo -e "${RED}✗ Document symbols NOT working${NC}"
+	echo "Troubleshooting:"
+	echo "  1. Check if server supports it: :lua print(vim.lsp.get_active_clients()[1].server_capabilities.documentSymbolProvider)"
+	echo ""
+	;;
+3)
+	echo -e "${RED}✗ Error with document symbols${NC}"
+	echo "Check :messages and :LspLog for details"
+	echo ""
+	;;
 esac
 
 wait_for_user
@@ -167,9 +167,9 @@ echo "  6. Close with :q when done"
 wait_for_user
 
 nvim -c "echo 'Position cursor ON reference text (inside brackets), then press K. Press :q to exit'" \
-     -c "normal 3G" \
-     -c "call search('spec2025')" \
-     "$TEST_FILE"
+	-c "normal 3G" \
+	-c "call search('spec2025')" \
+	"$TEST_FILE"
 
 echo -e "\n${GREEN}Did hover show information when you pressed K on references/annotations?${NC}"
 echo "1) Yes - saw popup with content preview"
@@ -178,21 +178,21 @@ echo "3) Only for some elements"
 read -rp "Your answer (1/2/3): " answer
 
 case $answer in
-    1)
-        echo -e "${GREEN}✓ Hover information working!${NC}\n"
-        ;;
-    2)
-        echo -e "${RED}✗ Hover NOT working${NC}"
-        echo "Troubleshooting:"
-        echo "  1. Check if LSP is attached: :LspInfo"
-        echo "  2. Check for errors: :messages"
-        echo ""
-        ;;
-    3)
-        echo -e "${YELLOW}⚠ Partial hover support${NC}"
-        echo "Note which elements don't show hover and check implementation"
-        echo ""
-        ;;
+1)
+	echo -e "${GREEN}✓ Hover information working!${NC}\n"
+	;;
+2)
+	echo -e "${RED}✗ Hover NOT working${NC}"
+	echo "Troubleshooting:"
+	echo "  1. Check if LSP is attached: :LspInfo"
+	echo "  2. Check for errors: :messages"
+	echo ""
+	;;
+3)
+	echo -e "${YELLOW}⚠ Partial hover support${NC}"
+	echo "Note which elements don't show hover and check implementation"
+	echo ""
+	;;
 esac
 
 wait_for_user
@@ -223,11 +223,11 @@ echo "  7. Close with :q when done"
 wait_for_user
 
 nvim -c "set foldmethod=expr" \
-     -c "set foldexpr=v:lua.vim.lsp.foldexpr()" \
-     -c "sleep 1" \
-     -c "normal 17G" \
-     -c "echo 'Folding ready. Try: zc=close, zo=open, zM=close all, zR=open all. Press :q to exit'" \
-     "$TEST_FILE"
+	-c "set foldexpr=v:lua.vim.lsp.foldexpr()" \
+	-c "sleep 1" \
+	-c "normal 17G" \
+	-c "echo 'Folding ready. Try: zc=close, zo=open, zM=close all, zR=open all. Press :q to exit'" \
+	"$TEST_FILE"
 
 echo -e "\n${GREEN}Did folding work?${NC}"
 echo "1) Yes - could fold/unfold sessions, lists, etc."
@@ -236,22 +236,22 @@ echo "3) Partial - some elements fold, others don't"
 read -rp "Your answer (1/2/3): " answer
 
 case $answer in
-    1)
-        echo -e "${GREEN}✓ Folding ranges working!${NC}\n"
-        ;;
-    2)
-        echo -e "${RED}✗ Folding NOT working${NC}"
-        echo "Troubleshooting:"
-        echo "  1. Make sure foldmethod is set: :set foldmethod?"
-        echo "  2. Try manually: :set foldmethod=expr foldexpr=v:lua.vim.lsp.foldexpr()"
-        echo "  3. Check if server supports it"
-        echo ""
-        ;;
-    3)
-        echo -e "${YELLOW}⚠ Partial folding support${NC}"
-        echo "Note which elements don't fold and check implementation"
-        echo ""
-        ;;
+1)
+	echo -e "${GREEN}✓ Folding ranges working!${NC}\n"
+	;;
+2)
+	echo -e "${RED}✗ Folding NOT working${NC}"
+	echo "Troubleshooting:"
+	echo "  1. Make sure foldmethod is set: :set foldmethod?"
+	echo "  2. Try manually: :set foldmethod=expr foldexpr=v:lua.vim.lsp.foldexpr()"
+	echo "  3. Check if server supports it"
+	echo ""
+	;;
+3)
+	echo -e "${YELLOW}⚠ Partial folding support${NC}"
+	echo "Note which elements don't fold and check implementation"
+	echo ""
+	;;
 esac
 
 echo -e "\n${BLUE}=== Summary ===${NC}\n"

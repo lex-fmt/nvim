@@ -12,7 +12,8 @@ end
 
 local configs = require("lspconfig.configs")
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)
@@ -70,7 +71,7 @@ vim.wait(300)
 
 vim.fn.search("MyDef\\]", "w")
 local params = vim.lsp.util.make_position_params(0, "utf-16")
-local result = vim.lsp.buf_request_sync(0, 'textDocument/definition', params, 2000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/definition", params, 2000)
 
 if not result or vim.tbl_isempty(result) then
   print("TEST_FAILED: No definition response")
@@ -94,7 +95,7 @@ if not location or not location.range then
 end
 
 local definition_line
-for idx, line in ipairs(vim.fn.getline(1, vim.fn.line('$'))) do
+for idx, line in ipairs(vim.fn.getline(1, vim.fn.line("$"))) do
   if line:match("^%s*MyDef:") then
     definition_line = idx - 1 -- zero-based
     break
@@ -107,11 +108,9 @@ if not definition_line then
 end
 
 if location.range.start.line ~= definition_line then
-  print(string.format(
-    "TEST_FAILED: Expected definition on line %d but got %d",
-    definition_line,
-    location.range.start.line
-  ))
+  print(
+    string.format("TEST_FAILED: Expected definition on line %d but got %d", definition_line, location.range.start.line)
+  )
   vim.cmd("cquit 1")
 end
 

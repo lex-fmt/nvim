@@ -18,7 +18,10 @@ local smart_paste = require("lex.smart_paste")
 
 local M = {}
 
--- Plugin version. Bump alongside the git tag in scripts/create-release.
+-- Plugin version. Do NOT hand-edit: `shipit release prepare` rewrites this line
+-- from the version the tag names (the lua bump adapter, resolved against the
+-- `lua/lex` [toolchains] leg in .shipit.toml). The TAG stays authoritative;
+-- this constant is its runtime projection, for plugins reading lex.version.
 -- (Not the LSP version — that's M.lex_lsp_version, read from shared/lex-deps.json below.)
 M.version = "0.12.3"
 

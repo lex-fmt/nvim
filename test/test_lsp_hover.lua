@@ -17,7 +17,8 @@ local configs = require("lspconfig.configs")
 
 -- Find the lexd-lsp binary
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)
@@ -41,7 +42,6 @@ end
 
 -- Track if LSP attached
 local lsp_attached = false
-local hover_result = nil
 
 -- Setup LSP with callback
 lspconfig.lex_lsp.setup({
@@ -74,7 +74,7 @@ end
 
 if not lsp_attached then
   print("TEST_FAILED: LSP did not attach within timeout")
-  
+
   vim.cmd("cquit 1")
 end
 
@@ -82,21 +82,21 @@ end
 vim.wait(500)
 
 -- Move cursor to document annotation: ":: doc.note severity=info ::" (line 1)
-vim.api.nvim_win_set_cursor(0, {1, 5})
+vim.api.nvim_win_set_cursor(0, { 1, 5 })
 
 -- Request hover information
 local params = vim.lsp.util.make_position_params(0, "utf-16")
-local result = vim.lsp.buf_request_sync(0, 'textDocument/hover', params, 2000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/hover", params, 2000)
 
 if not result or vim.tbl_isempty(result) then
   print("TEST_FAILED: No hover result returned from LSP")
-  
+
   vim.cmd("cquit 1")
 end
 
 -- Check if we got a hover response
 local got_hover = false
-for client_id, response in pairs(result) do
+for _client_id, response in pairs(result) do
   if response.result and response.result.contents then
     got_hover = true
     local contents = response.result.contents
@@ -114,7 +114,6 @@ for client_id, response in pairs(result) do
 end
 
 -- Clean up
-
 
 if got_hover then
   print("TEST_PASSED: LSP hover functionality working")

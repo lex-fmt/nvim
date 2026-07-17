@@ -42,8 +42,8 @@ vim.g.lex_plugin_loaded = 1
 
 -- Enable syntax highlighting and colors BEFORE loading plugins
 -- IMPORTANT: These must be set early so syntax files load correctly when filetype is detected
-vim.opt.termguicolors = true  -- Required for modern color themes to display properly
-vim.cmd("syntax on")           -- Required to enable syntax highlighting for standard filetypes (markdown, etc.)
+vim.opt.termguicolors = true -- Required for modern color themes to display properly
+vim.cmd("syntax on") -- Required to enable syntax highlighting for standard filetypes (markdown, etc.)
 
 -- Setup lazy.nvim with just lspconfig (no auto-setup)
 require("lazy").setup({
@@ -109,7 +109,7 @@ end
 local ok, lex = pcall(require, "lex")
 if ok then
   lex.setup({
-    cmd = { lex_lsp_path },  -- Path to lexd-lsp binary
+    cmd = { lex_lsp_path }, -- Path to lexd-lsp binary
     -- debug_theme = true,   -- Uncomment to use lex-light.json colors for visual testing
   })
 elseif vim.env.DEBUG_LEX_INIT then

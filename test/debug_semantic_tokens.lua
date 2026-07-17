@@ -15,7 +15,7 @@ lex.setup({
   cmd = { lex_lsp_path },
   debug_theme = true,
   lsp_config = {
-    on_attach = function(client, bufnr)
+    on_attach = function(client, _bufnr)
       lsp_attached = true
       client_ref = client
     end,
@@ -44,7 +44,7 @@ vim.wait(500)
 
 -- Get semantic tokens with legend
 local params = { textDocument = vim.lsp.util.make_text_document_params() }
-local result = vim.lsp.buf_request_sync(0, 'textDocument/semanticTokens/full', params, 3000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/semanticTokens/full", params, 3000)
 
 -- Get the token legend from server capabilities
 local legend = client_ref.server_capabilities.semanticTokensProvider.legend
@@ -69,7 +69,6 @@ for _, response in pairs(result) do
       local delta_col = data[i + 1]
       local length = data[i + 2]
       local token_type_idx = data[i + 3]
-      local token_modifiers = data[i + 4]
 
       if delta_line > 0 then
         line = line + delta_line
@@ -86,8 +85,7 @@ for _, response in pairs(result) do
 
       count = count + 1
       if count <= 30 then
-        print(string.format("  L%d:C%d len=%d type=%s text=%q",
-          line + 1, col + 1, length, token_type, text))
+        print(string.format("  L%d:C%d len=%d type=%s text=%q", line + 1, col + 1, length, token_type, text))
       end
     end
     print(string.format("\n... Total: %d tokens", count))

@@ -62,11 +62,11 @@ print("\n=== HIGHLIGHT CHECK ===")
 local bufnr = vim.api.nvim_get_current_buf()
 
 local test_positions = {
-  {3, 30, "should be InlineStrong (*all major features*)"},
-  {6, 18, "should be InlineEmphasis (_definition_)"},
-  {8, 0, "should be DefinitionSubject (Root Definition:)"},
-  {17, 0, "should be SessionMarker (1.)"},
-  {17, 3, "should be SessionTitleText (Primary Session)"},
+  { 3, 30, "should be InlineStrong (*all major features*)" },
+  { 6, 18, "should be InlineEmphasis (_definition_)" },
+  { 8, 0, "should be DefinitionSubject (Root Definition:)" },
+  { 17, 0, "should be SessionMarker (1.)" },
+  { 17, 3, "should be SessionTitleText (Primary Session)" },
 }
 
 for _, pos in ipairs(test_positions) do
@@ -84,7 +84,7 @@ for _, pos in ipairs(test_positions) do
   else
     print("  NO SEMANTIC TOKEN")
     -- Check what extmarks exist at this position
-    local extmarks = vim.api.nvim_buf_get_extmarks(bufnr, -1, {row, col}, {row, col + 1}, {details = true})
+    local extmarks = vim.api.nvim_buf_get_extmarks(bufnr, -1, { row, col }, { row, col + 1 }, { details = true })
     if #extmarks > 0 then
       print("  EXTMARKS at position:")
       for _, em in ipairs(extmarks) do
@@ -105,11 +105,21 @@ local hl_checks = {
 for _, name in ipairs(hl_checks) do
   local hl = vim.api.nvim_get_hl(0, { name = name })
   local info = ""
-  if hl.fg then info = string.format("fg=#%06x", hl.fg) end
-  if hl.bold then info = info .. " bold" end
-  if hl.italic then info = info .. " italic" end
-  if hl.link then info = "link=" .. hl.link end
-  if info == "" then info = "(empty)" end
+  if hl.fg then
+    info = string.format("fg=#%06x", hl.fg)
+  end
+  if hl.bold then
+    info = info .. " bold"
+  end
+  if hl.italic then
+    info = info .. " italic"
+  end
+  if hl.link then
+    info = "link=" .. hl.link
+  end
+  if info == "" then
+    info = "(empty)"
+  end
   print(string.format("  %s: %s", name, info))
 end
 

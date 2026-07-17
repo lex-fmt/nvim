@@ -1,0 +1,11 @@
+# stylua's config — the FORMAT half of shipit's lua lint leg (ADR-0069). Like
+# selene, stylua reads config only from the cwd the gate runs in (this repo
+# root), so this file is the whole formatting verdict.
+#
+# These values are NOT stylua's defaults: they are this repo's EXISTING style,
+# pinned so adopting the managed lua lane reformats as little as possible.
+# stylua defaults to TABS, which would rewrite every .lua file in the plugin for
+# no reason and bury the real diff.
+indent_type = "Spaces"
+indent_width = 2
+column_width = 120

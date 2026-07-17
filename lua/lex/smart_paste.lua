@@ -36,8 +36,7 @@ local native_paste = nil
 local function get_capable_client(bufnr)
   local clients = vim.lsp.get_clients({ name = "lex_lsp", bufnr = bufnr })
   for _, client in ipairs(clients) do
-    local experimental = client.server_capabilities
-      and client.server_capabilities.experimental
+    local experimental = client.server_capabilities and client.server_capabilities.experimental
     if experimental and experimental.lexPreparePaste then
       return client
     end
@@ -87,10 +86,14 @@ local function prepare(client, bufnr, pasted_text)
     return nil
   end
 
-  if not vim.wait(1000, function() return done end, 10) then
+  if not vim.wait(1000, function()
+    return done
+  end, 10) then
     -- Timed out: cancel the in-flight request so the handler can't fire late.
     if request_id then
-      pcall(function() client:cancel_request(request_id) end)
+      pcall(function()
+        client:cancel_request(request_id)
+      end)
     end
     return nil
   end

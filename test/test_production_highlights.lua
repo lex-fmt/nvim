@@ -3,7 +3,6 @@
 
 local script_path = debug.getinfo(1).source:sub(2)
 local plugin_dir = vim.fn.fnamemodify(script_path, ":p:h:h")
-local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
 
 -- Open a lex file to trigger LSP and highlights
 vim.cmd("edit " .. plugin_dir .. "/comms/specs/benchmark/010-kitchensink.lex")
@@ -35,7 +34,9 @@ for _, item in ipairs(normal_groups) do
   local has_style = (expected == "bold" and hl.bold) or (expected == "italic" and hl.italic)
   local no_fg = hl.fg == nil
   local status = (has_style and no_fg) and "OK" or "FAIL"
-  print(string.format("  %s: %s=%s, fg=%s [%s]", name, expected, tostring(hl[expected] or false), tostring(hl.fg), status))
+  print(
+    string.format("  %s: %s=%s, fg=%s [%s]", name, expected, tostring(hl[expected] or false), tostring(hl.fg), status)
+  )
 end
 
 print("\n-- MUTED intensity (color from @lex.muted + typography) --")
@@ -50,7 +51,16 @@ for _, item in ipairs(muted_groups) do
   local has_style = (expected == "italic" and hl.italic) or (expected == "underline" and hl.underline)
   local has_fg = hl.fg ~= nil
   local status = (has_style and has_fg) and "OK" or "FAIL"
-  print(string.format("  %s: %s=%s, fg=%s [%s]", name, expected, tostring(hl[expected] or false), hl.fg and string.format("#%06x", hl.fg) or "nil", status))
+  print(
+    string.format(
+      "  %s: %s=%s, fg=%s [%s]",
+      name,
+      expected,
+      tostring(hl[expected] or false),
+      hl.fg and string.format("#%06x", hl.fg) or "nil",
+      status
+    )
+  )
 end
 
 print("\n-- FAINT intensity (links to @lex.faint) --")
@@ -71,8 +81,14 @@ local hl = vim.api.nvim_get_hl(0, { name = "@lsp.type.InlineMarker_strong_start"
 local has_italic = hl.italic == true
 local has_fg = hl.fg ~= nil
 local status = (has_italic and has_fg) and "OK" or "FAIL"
-print(string.format("  @lsp.type.InlineMarker_strong_start: italic=%s, fg=%s [%s]",
-  tostring(hl.italic), hl.fg and string.format("#%06x", hl.fg) or "nil", status))
+print(
+  string.format(
+    "  @lsp.type.InlineMarker_strong_start: italic=%s, fg=%s [%s]",
+    tostring(hl.italic),
+    hl.fg and string.format("#%06x", hl.fg) or "nil",
+    status
+  )
+)
 
 print("\n=== DONE ===")
 vim.cmd("qall!")

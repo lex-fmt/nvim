@@ -1,0 +1,26 @@
+---
+# The selene STANDARD LIBRARY for a Neovim plugin — the `std = "neovim"` that
+# selene.toml selects. selene ships stds for stock Lua (lua51..lua54, luau,
+# roblox) but knows nothing about the editor's own runtime, so without this file
+# every `vim.*` call in this repo reads as `undefined_variable` (1334 of them).
+#
+# base: lua51 — Neovim embeds LuaJIT, which is the Lua 5.1 language + API, so
+# the 5.1 std is the exact floor to build on (5.2+ would admit globals like
+# `goto`-era `bit32` that LuaJIT does not carry the same way).
+#
+# `vim: any: true` declares the editor namespace as an opaque global rather than
+# enumerating its (large, version-drifting) surface. That deliberately trades
+# per-field checking for a std that cannot go stale against the NVIM_VERSION the
+# test lane provisions: selene would otherwise flag any `vim.*` field newer than
+# a hand-written list. Field-level typing is what a language server (lua-ls) does
+# for this repo; selene's job here is the lint rules, not the editor API.
+base: lua51
+globals:
+  vim:
+    any: true
+  # selene's lua51 std knows the `io.stderr` HANDLE but carries none of its
+  # methods, so the stock `io.stderr:write(...)` (test/spellcheck_matrix.lua)
+  # trips `incorrect_standard_library_use` — a gap in the std, not a defect in
+  # the call. Declaring the handle opaque restores plain Lua 5.1 semantics.
+  io.stderr:
+    any: true

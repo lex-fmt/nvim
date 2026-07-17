@@ -11,7 +11,7 @@ local test_dir = vim.fn.fnamemodify(script_path, ":p:h")
 local plugin_dir = vim.fn.fnamemodify(test_dir, ":h")
 vim.opt.rtp:prepend(plugin_dir)
 
-local lspconfig_ok, lspconfig = pcall(require, "lspconfig")
+local lspconfig_ok, _lspconfig = pcall(require, "lspconfig")
 if not lspconfig_ok then
   print("TEST_FAILED: lspconfig not available")
   vim.cmd("cquit 1")
@@ -70,13 +70,11 @@ end
 -- 1. Capability advertised. Poll: capabilities populate on initialize, which
 --    can land slightly after on_attach fires.
 vim.wait(5000, function()
-  local exp = captured_client.server_capabilities
-    and captured_client.server_capabilities.experimental
+  local exp = captured_client.server_capabilities and captured_client.server_capabilities.experimental
   return not not (exp and exp.lexPreparePaste)
 end, 100)
 
-local experimental = captured_client.server_capabilities
-  and captured_client.server_capabilities.experimental
+local experimental = captured_client.server_capabilities and captured_client.server_capabilities.experimental
 if not (experimental and experimental.lexPreparePaste) then
   print("TEST_FAILED: server did not advertise lexPreparePaste capability")
   vim.cmd("cquit 1")
@@ -138,15 +136,20 @@ end
 -- indent — not merely "not 8 spaces" — catches a server that returns the
 -- block at the wrong column.
 if indent_one ~= indent_two then
-  print("TEST_FAILED: pasted lines got different indents (re-anchor not uniform): "
-    .. ("[%q] vs [%q]"):format(indent_one, indent_two))
+  print(
+    "TEST_FAILED: pasted lines got different indents (re-anchor not uniform): "
+      .. ("[%q] vs [%q]"):format(indent_one, indent_two)
+  )
   print("content:\n" .. content)
   vim.cmd("cquit 1")
 end
 
 if #indent_one >= 8 then
-  print("TEST_FAILED: pasted text was not dedented from its original 8-space indent (got "
-    .. tostring(#indent_one) .. " leading spaces)")
+  print(
+    "TEST_FAILED: pasted text was not dedented from its original 8-space indent (got "
+      .. tostring(#indent_one)
+      .. " leading spaces)"
+  )
   print("content:\n" .. content)
   vim.cmd("cquit 1")
 end

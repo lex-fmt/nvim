@@ -17,7 +17,8 @@ local configs = require("lspconfig.configs")
 
 -- Find the lexd-lsp binary
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)
@@ -101,7 +102,7 @@ vim.wait(500)
 
 -- Request folding ranges
 local params = { textDocument = vim.lsp.util.make_text_document_params() }
-local result = vim.lsp.buf_request_sync(0, 'textDocument/foldingRange', params, 2000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/foldingRange", params, 2000)
 
 if not result or vim.tbl_isempty(result) then
   print("TEST_FAILED: No folding ranges result returned from LSP")
@@ -112,7 +113,7 @@ end
 -- Check if we got folding ranges
 local got_ranges = false
 local range_count = 0
-for client_id, response in pairs(result) do
+for _client_id, response in pairs(result) do
   if response.result and type(response.result) == "table" then
     got_ranges = true
     range_count = #response.result

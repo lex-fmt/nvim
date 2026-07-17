@@ -81,13 +81,13 @@ local test_positions = {
 
 for _, pos in ipairs(test_positions) do
   print("\n=== Testing hover at line " .. pos.line .. ", col " .. pos.col .. " (" .. pos.desc .. ") ===")
-  vim.api.nvim_win_set_cursor(0, {pos.line, pos.col})
+  vim.api.nvim_win_set_cursor(0, { pos.line, pos.col })
 
   local params = vim.lsp.util.make_position_params(0, "utf-16")
-  local result = vim.lsp.buf_request_sync(0, 'textDocument/hover', params, 2000)
+  local result = vim.lsp.buf_request_sync(0, "textDocument/hover", params, 2000)
 
   if result and not vim.tbl_isempty(result) then
-    for client_id, response in pairs(result) do
+    for _client_id, response in pairs(result) do
       if response.result and response.result.contents then
         local contents = response.result.contents
         if contents.value then

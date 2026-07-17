@@ -178,7 +178,9 @@ end
 -- target's content via `vim.fn.writefile`, then hand the remaining
 -- host-side edits to the standard apply path.
 local function apply_extract_workspace_edit(edit, client)
-  if not edit then return false end
+  if not edit then
+    return false
+  end
   local ops = edit.documentChanges or {}
   local created_uris = {}
   for _, op in ipairs(ops) do
@@ -190,7 +192,9 @@ local function apply_extract_workspace_edit(edit, client)
     if op.textDocument and created_uris[op.textDocument.uri] then
       local target_path = vim.uri_to_fname(op.textDocument.uri)
       local content = table.concat(
-        vim.tbl_map(function(e) return e.newText or "" end, op.edits or {}),
+        vim.tbl_map(function(e)
+          return e.newText or ""
+        end, op.edits or {}),
         ""
       )
       local lines = vim.split(content, "\n", { plain = true })
@@ -202,10 +206,7 @@ local function apply_extract_workspace_edit(edit, client)
   -- Build a filtered edit with just the host-targeted text edits.
   local remaining = {}
   for _, op in ipairs(ops) do
-    if op.kind ~= "create"
-      and op.textDocument
-      and not created_uris[op.textDocument.uri]
-    then
+    if op.kind ~= "create" and op.textDocument and not created_uris[op.textDocument.uri] then
       table.insert(remaining, op)
     end
   end
@@ -270,7 +271,7 @@ local function pick_file(opts, callback)
   if has_telescope then
     telescope.find_files({
       prompt_title = prompt,
-      attach_mappings = function(prompt_bufnr, map)
+      attach_mappings = function(prompt_bufnr, _map)
         local actions = require("telescope.actions")
         local action_state = require("telescope.actions.state")
 
@@ -550,7 +551,9 @@ function M.format_table()
       end_col = end_byte - byte_count
     end
     byte_count = byte_count + line_len
-    if start_line and end_line then break end
+    if start_line and end_line then
+      break
+    end
   end
   -- Handle end at exact end of content
   if not end_line then
@@ -585,11 +588,7 @@ function M.navigate_table_cell(direction)
   local fallthrough_key = direction == "next" and "<C-t>" or "<C-d>"
 
   local function fallthrough()
-    vim.api.nvim_feedkeys(
-      vim.api.nvim_replace_termcodes(fallthrough_key, true, false, true),
-      "n",
-      false
-    )
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(fallthrough_key, true, false, true), "n", false)
   end
 
   -- Fast path: not on a pipe row → no LSP call needed.
@@ -692,8 +691,12 @@ function M.setup_keymaps(bufnr)
   vim.keymap.set("n", "[a", M.previous_annotation, vim.tbl_extend("force", opts, { desc = "Previous annotation" }))
 
   -- Table cell navigation (Tab/Shift-Tab in insert mode)
-  vim.keymap.set("i", "<Tab>", function() M.navigate_table_cell("next") end, vim.tbl_extend("force", opts, { desc = "Next table cell" }))
-  vim.keymap.set("i", "<S-Tab>", function() M.navigate_table_cell("previous") end, vim.tbl_extend("force", opts, { desc = "Previous table cell" }))
+  vim.keymap.set("i", "<Tab>", function()
+    M.navigate_table_cell("next")
+  end, vim.tbl_extend("force", opts, { desc = "Next table cell" }))
+  vim.keymap.set("i", "<S-Tab>", function()
+    M.navigate_table_cell("previous")
+  end, vim.tbl_extend("force", opts, { desc = "Previous table cell" }))
 
   -- Format table at cursor
   vim.keymap.set("n", "<leader>tf", M.format_table, vim.tbl_extend("force", opts, { desc = "Format table" }))

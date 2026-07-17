@@ -12,7 +12,8 @@ end
 
 local configs = require("lspconfig.configs")
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)
@@ -95,11 +96,13 @@ end
 -- The next annotation after line 1 should be at line 10 (0-indexed: 9)
 local expected_line = 9
 if location.range.start.line ~= expected_line then
-  print(string.format(
-    "TEST_FAILED: Expected next annotation on line %d but got %d",
-    expected_line,
-    location.range.start.line
-  ))
+  print(
+    string.format(
+      "TEST_FAILED: Expected next annotation on line %d but got %d",
+      expected_line,
+      location.range.start.line
+    )
+  )
   vim.cmd("cquit 1")
 end
 
@@ -127,11 +130,13 @@ end
 -- The previous annotation before line 21 should be at line 10 (0-indexed: 9)
 expected_line = 9
 if location.range.start.line ~= expected_line then
-  print(string.format(
-    "TEST_FAILED: Expected previous annotation on line %d but got %d",
-    expected_line,
-    location.range.start.line
-  ))
+  print(
+    string.format(
+      "TEST_FAILED: Expected previous annotation on line %d but got %d",
+      expected_line,
+      location.range.start.line
+    )
+  )
   vim.cmd("cquit 1")
 end
 

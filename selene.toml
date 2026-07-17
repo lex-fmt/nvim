@@ -1,0 +1,6 @@
+# selene's config — the LINT half of shipit's lua lint leg (ADR-0069: stylua
+# formats, selene lints; both read config ONLY from the repo root's cwd, which is
+# where the gate runs, so this file is the whole verdict's input).
+#
+# std: the neovim.yml std file next to this one (LuaJIT/5.1 + the `vim` global).
+std = "neovim"

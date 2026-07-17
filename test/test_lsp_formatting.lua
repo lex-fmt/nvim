@@ -58,7 +58,7 @@ vim.filetype.add({ extension = { lex = "lex" } })
 
 -- Create a temp file for formatting test
 local fixture = vim.fn.tempname() .. ".lex"
-vim.fn.writefile({""}, fixture)
+vim.fn.writefile({ "" }, fixture)
 vim.cmd("edit " .. fixture)
 
 local waited = 0
@@ -97,7 +97,7 @@ local function apply_and_assert(method, params)
   local bufnr = vim.api.nvim_get_current_buf()
   for _, response in pairs(result) do
     if response.result and not vim.tbl_isempty(response.result) then
-      util.apply_text_edits(response.result, bufnr, 'utf-16')
+      util.apply_text_edits(response.result, bufnr, "utf-16")
       applied = true
     end
   end
@@ -129,25 +129,23 @@ local messy_full = {
 
 vim.api.nvim_buf_set_lines(0, 0, -1, false, messy_full)
 local expected_full = canonical_from_cli(messy_full)
-apply_and_assert('textDocument/formatting', util.make_formatting_params({}))
+apply_and_assert("textDocument/formatting", util.make_formatting_params({}))
 
 local formatted_lines = buffer_text()
 if #formatted_lines ~= #expected_full then
-  fail(string.format(
-    "expected %d lines after formatting, got %d",
-    #expected_full,
-    #formatted_lines
-  ))
+  fail(string.format("expected %d lines after formatting, got %d", #expected_full, #formatted_lines))
 end
 
 for idx, line in ipairs(expected_full) do
   if formatted_lines[idx] ~= line then
-    fail(string.format(
-      "document formatting mismatch on line %d (expected '%s', got '%s')",
-      idx,
-      line,
-      formatted_lines[idx] or "<nil>"
-    ))
+    fail(
+      string.format(
+        "document formatting mismatch on line %d (expected '%s', got '%s')",
+        idx,
+        line,
+        formatted_lines[idx] or "<nil>"
+      )
+    )
   end
 end
 
@@ -184,7 +182,7 @@ local range_params = {
   },
 }
 
-apply_and_assert('textDocument/rangeFormatting', range_params)
+apply_and_assert("textDocument/rangeFormatting", range_params)
 
 -- Range formatting currently does full document replacement, so we expect
 -- the entire document to be formatted (same as document formatting)
@@ -192,21 +190,19 @@ local after_range = buffer_text()
 local expected_range = canonical_from_cli(messy_range)
 
 if #after_range ~= #expected_range then
-  fail(string.format(
-    "expected %d lines after range formatting, got %d",
-    #expected_range,
-    #after_range
-  ))
+  fail(string.format("expected %d lines after range formatting, got %d", #expected_range, #after_range))
 end
 
 for idx, line in ipairs(expected_range) do
   if after_range[idx] ~= line then
-    fail(string.format(
-      "range formatting mismatch on line %d (expected '%s', got '%s')",
-      idx,
-      line,
-      after_range[idx] or "<nil>"
-    ))
+    fail(
+      string.format(
+        "range formatting mismatch on line %d (expected '%s', got '%s')",
+        idx,
+        line,
+        after_range[idx] or "<nil>"
+      )
+    )
   end
 end
 

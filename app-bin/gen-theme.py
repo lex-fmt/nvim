@@ -29,6 +29,7 @@ LSP semantic tokens encoded here.
 Run after editing the canonical file. The pre-commit hook (and CI)
 runs `gen-theme.py --check` to fail on stale output.
 """
+
 from __future__ import annotations
 
 import json
