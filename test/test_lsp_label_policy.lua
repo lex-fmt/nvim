@@ -117,7 +117,9 @@ local function wait_for(predicate, timeout_ms)
   return vim.wait(timeout_ms, predicate, 50)
 end
 
-if not wait_for(function() return lsp_attached end, 5000) then
+if not wait_for(function()
+  return lsp_attached
+end, 5000) then
   print("TEST_FAILED: LSP did not attach within 5s")
   vim.cmd("cquit 1")
 end
@@ -129,16 +131,24 @@ local bufnr = vim.api.nvim_get_current_buf()
 -- ---------------------------------------------------------------------------
 
 local function diagnostic_code(d)
-  if type(d.code) == "string" then return d.code end
-  if type(d.code) == "number" then return tostring(d.code) end
-  if type(d.user_data) == "table" and d.user_data.code then return tostring(d.user_data.code) end
+  if type(d.code) == "string" then
+    return d.code
+  end
+  if type(d.code) == "number" then
+    return tostring(d.code)
+  end
+  if type(d.user_data) == "table" and d.user_data.code then
+    return tostring(d.user_data.code)
+  end
   return ""
 end
 
 local function count_by_code(diags, code)
   local n = 0
   for _, d in ipairs(diags) do
-    if diagnostic_code(d) == code then n = n + 1 end
+    if diagnostic_code(d) == code then
+      n = n + 1
+    end
   end
   return n
 end
@@ -225,7 +235,9 @@ for _, response in pairs(ca_results) do
       break
     end
   end
-  if rewrite_action then break end
+  if rewrite_action then
+    break
+  end
 end
 
 if not rewrite_action then
@@ -278,10 +290,12 @@ end
 
 -- Re-wait for diagnostics on the reloaded buffer so the hover/completion
 -- checks below run against a settled LSP view.
-if not wait_for(function()
-  local ds = vim.diagnostic.get(bufnr)
-  return count_by_code(ds, "forbidden-label-prefix") >= 2
-end, 5000) then
+if
+  not wait_for(function()
+    local ds = vim.diagnostic.get(bufnr)
+    return count_by_code(ds, "forbidden-label-prefix") >= 2
+  end, 5000)
+then
   print("TEST_FAILED: diagnostics did not re-publish after revert")
   vim.cmd("cquit 1")
 end
@@ -292,7 +306,7 @@ end
 
 -- (line index, expected substring)
 local hover_cases = {
-  { line = 14, search = ":: title ::", expect = "Shortcut for" },           -- 0-indexed line 14 = ":: title :: Example Doc"
+  { line = 14, search = ":: title ::", expect = "Shortcut for" }, -- 0-indexed line 14 = ":: title :: Example Doc"
   { line = 16, search = ":: metadata.author ::", expect = "Prefix-stripped form" },
   { line = 18, search = ":: acme.task ::", expect = "Community label" },
 }
@@ -300,8 +314,9 @@ local hover_cases = {
 for _, case in ipairs(hover_cases) do
   local line_text = vim.api.nvim_buf_get_lines(bufnr, case.line, case.line + 1, false)[1] or ""
   if not line_text:find(case.search, 1, true) then
-    print("TEST_FAILED: hover fixture line " .. case.line .. " did not contain '" .. case.search ..
-          "', got: " .. line_text)
+    print(
+      "TEST_FAILED: hover fixture line " .. case.line .. " did not contain '" .. case.search .. "', got: " .. line_text
+    )
     vim.cmd("cquit 1")
   end
   -- Aim at the first character of the label (after `:: `).
@@ -333,8 +348,7 @@ for _, case in ipairs(hover_cases) do
     end
   end
   if not text:find(case.expect, 1, true) then
-    print("TEST_FAILED: hover on '" .. case.search .. "' did not include '" .. case.expect ..
-          "'; got: " .. text)
+    print("TEST_FAILED: hover on '" .. case.search .. "' did not include '" .. case.expect .. "'; got: " .. text)
     vim.cmd("cquit 1")
   end
 end
@@ -377,36 +391,39 @@ local got_completions = wait_for(function()
   -- is the signal that we're in the verbatim-opener completion path
   -- (vs. the reference path returned for unmatched cursor contexts).
   for _, l in ipairs(labels) do
-    if l == "table" then return true end
+    if l == "table" then
+      return true
+    end
   end
   return false
 end, 5000)
 
 if not got_completions then
-  print("TEST_FAILED: did not receive verbatim-label completions within 5s; got: " ..
-        table.concat(labels, ", "))
+  print("TEST_FAILED: did not receive verbatim-label completions within 5s; got: " .. table.concat(labels, ", "))
   vim.cmd("cquit 1")
 end
 
 local function has(label)
   for _, l in ipairs(labels) do
-    if l == label then return true end
+    if l == label then
+      return true
+    end
   end
   return false
 end
 
 for _, expected in ipairs({ "table", "image", "video", "audio" }) do
   if not has(expected) then
-    print("TEST_FAILED: blessed shortcut '" .. expected .. "' missing from completions; got: " ..
-          table.concat(labels, ", "))
+    print(
+      "TEST_FAILED: blessed shortcut '" .. expected .. "' missing from completions; got: " .. table.concat(labels, ", ")
+    )
     vim.cmd("cquit 1")
   end
 end
 
 for _, l in ipairs(labels) do
   if type(l) == "string" and l:sub(1, 4) == "doc." then
-    print("TEST_FAILED: reserved doc.* label '" .. l .. "' was suggested; got: " ..
-          table.concat(labels, ", "))
+    print("TEST_FAILED: reserved doc.* label '" .. l .. "' was suggested; got: " .. table.concat(labels, ", "))
     vim.cmd("cquit 1")
   end
 end

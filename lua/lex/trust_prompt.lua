@@ -84,10 +84,7 @@ function M.response_for_choice(namespace, confirm_result)
   elseif confirm_result == 2 then
     return {
       decision = "denied",
-      reason = string.format(
-        "User denied trust for namespace `%s` in this workspace.",
-        namespace or "(unknown)"
-      ),
+      reason = string.format("User denied trust for namespace `%s` in this workspace.", namespace or "(unknown)"),
     }
   else
     -- 0 (cancelled) and any unexpected value fall through to denied

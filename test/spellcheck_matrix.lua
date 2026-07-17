@@ -82,12 +82,20 @@ local function effective_spell_at(row, col)
   local saw_spell, saw_nospell = false, false
   for _, c in ipairs(caps) do
     if c.lang == "lex" then
-      if c.capture == "spell" then saw_spell = true end
-      if c.capture == "nospell" then saw_nospell = true end
+      if c.capture == "spell" then
+        saw_spell = true
+      end
+      if c.capture == "nospell" then
+        saw_nospell = true
+      end
     end
   end
-  if saw_nospell then return "nospell" end
-  if saw_spell then return "spell" end
+  if saw_nospell then
+    return "nospell"
+  end
+  if saw_spell then
+    return "spell"
+  end
   return "none"
 end
 
@@ -120,38 +128,38 @@ end
 
 local matrix = {
   -- Prose positions: should be spell-checked
-  { "Spelchek Fixture",                  "spell" },
-  { "contians a recieve",                "spell" },
-  { "Sectoin: Prose",                    "spell" },
-  { "A paragraph that occured",          "spell" },
-  { "A list item with the Mispelled",    "spell" },
-  { "Mispelled term:",                   "spell" },
-  { "definition body that contians",     "spell" },
-  { "Brokn table caption:",              "spell" },
-  { " Coloumn A ",                       "spell" },
-  { "cell with occured",                 "spell" },
-  { "Sectoin: Verbatim",                 "spell" },
+  { "Spelchek Fixture", "spell" },
+  { "contians a recieve", "spell" },
+  { "Sectoin: Prose", "spell" },
+  { "A paragraph that occured", "spell" },
+  { "A list item with the Mispelled", "spell" },
+  { "Mispelled term:", "spell" },
+  { "definition body that contians", "spell" },
+  { "Brokn table caption:", "spell" },
+  { " Coloumn A ", "spell" },
+  { "cell with occured", "spell" },
+  { "Sectoin: Verbatim", "spell" },
   -- Verbatim subject: prose per policy
-  { "Pythn code example:",               "spell" },
+  { "Pythn code example:", "spell" },
   -- Annotation trailing descriptor: prose
   { "trailing descriptor with teh typo", "spell" },
   -- Annotation block body: prose
-  { "body of this annotation contians",  "spell" },
-  { "should be spell-checked like any",  "spell" },
+  { "body of this annotation contians", "spell" },
+  { "should be spell-checked like any", "spell" },
 
   -- Verbatim body lines: code/preformatted
-  { "def teh_function",                  "nospell" },
-  { "this comment has occured but",      "nospell" },
-  { "return recieve",                    "nospell" },
+  { "def teh_function", "nospell" },
+  { "this comment has occured but", "nospell" },
+  { "return recieve", "nospell" },
 
   -- Annotation labels + params: not prose
-  { "note nott_a_typo_label",            "nospell" },
-  { "data src=somepath",                 "nospell" },
+  { "note nott_a_typo_label", "nospell" },
+  { "data src=somepath", "nospell" },
 
   -- Code span + math span + reference inside otherwise-prose paragraph
-  { "teh code span",                     "nospell" },
-  { "teh math",                          "nospell" },
-  { "teh refernce",                      "nospell" },
+  { "teh code span", "nospell" },
+  { "teh math", "nospell" },
+  { "teh refernce", "nospell" },
 }
 
 -- Run ----------------------------------------------------------------------

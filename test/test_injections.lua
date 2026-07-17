@@ -123,19 +123,22 @@ for _, expected in ipairs({ "python", "javascript", "json", "rust", "bash" }) do
   end
 end
 
-print(string.format("TEST_PASSED: Injection zones detected for %d languages (%d total zones)",
-  vim.tbl_count(langs_seen), #zones))
+print(
+  string.format(
+    "TEST_PASSED: Injection zones detected for %d languages (%d total zones)",
+    vim.tbl_count(langs_seen),
+    #zones
+  )
+)
 
 -- Every zone must have a non-empty content range that lies inside the buffer.
 for _, z in ipairs(zones) do
   if z.sr > z.er or (z.sr == z.er and z.sc >= z.ec) then
-    print(string.format("TEST_FAILED: Empty/invalid range for %s: %d:%d -> %d:%d",
-      z.lang, z.sr, z.sc, z.er, z.ec))
+    print(string.format("TEST_FAILED: Empty/invalid range for %s: %d:%d -> %d:%d", z.lang, z.sr, z.sc, z.er, z.ec))
     vim.cmd("cquit 1")
   end
   if z.er > last_buf_line + 1 then
-    print(string.format("TEST_FAILED: Range for %s extends past buffer (%d > %d)",
-      z.lang, z.er, last_buf_line + 1))
+    print(string.format("TEST_FAILED: Range for %s extends past buffer (%d > %d)", z.lang, z.er, last_buf_line + 1))
     vim.cmd("cquit 1")
   end
 end
@@ -162,7 +165,9 @@ local function find_plain_verbatim(node)
   end
   for child in node:iter_children() do
     local found = find_plain_verbatim(child)
-    if found then return found end
+    if found then
+      return found
+    end
   end
   return nil
 end
@@ -172,8 +177,7 @@ if plain then
   local psr, _, per, _ = plain:range()
   for _, z in ipairs(zones) do
     if z.sr >= psr and z.er <= per then
-      print(string.format("TEST_FAILED: Plain verbatim block (%d-%d) wrongly produced %s injection",
-        psr, per, z.lang))
+      print(string.format("TEST_FAILED: Plain verbatim block (%d-%d) wrongly produced %s injection", psr, per, z.lang))
       vim.cmd("cquit 1")
     end
   end

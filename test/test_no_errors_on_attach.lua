@@ -72,9 +72,7 @@ end
 -- diagnostics publish, etc.) so errors produced there are captured.
 vim.wait(500)
 
-lex_test_utils.assert_no_errors(
-  "attaching lex_lsp to a .lex buffer produced runtime errors"
-)
+lex_test_utils.assert_no_errors("attaching lex_lsp to a .lex buffer produced runtime errors")
 
 os.remove(tmp)
 print("TEST_PASSED: no runtime errors emitted during LSP attach")

@@ -3,7 +3,6 @@
 local script_path = debug.getinfo(1).source:sub(2)
 local test_dir = vim.fn.fnamemodify(script_path, ":p:h")
 local plugin_dir = vim.fn.fnamemodify(test_dir, ":h")
-local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
 
 -- Test that the commands module loads and has the convert function
 local ok, commands = pcall(require, "lex.commands")

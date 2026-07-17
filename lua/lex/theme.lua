@@ -42,11 +42,16 @@ function M.apply_native()
 
   -- Inline markers - use punctuation delimiter
   local marker_groups = {
-    "InlineMarker_strong_start", "InlineMarker_strong_end",
-    "InlineMarker_emphasis_start", "InlineMarker_emphasis_end",
-    "InlineMarker_code_start", "InlineMarker_code_end",
-    "InlineMarker_math_start", "InlineMarker_math_end",
-    "InlineMarker_ref_start", "InlineMarker_ref_end",
+    "InlineMarker_strong_start",
+    "InlineMarker_strong_end",
+    "InlineMarker_emphasis_start",
+    "InlineMarker_emphasis_end",
+    "InlineMarker_code_start",
+    "InlineMarker_code_end",
+    "InlineMarker_math_start",
+    "InlineMarker_math_end",
+    "InlineMarker_ref_start",
+    "InlineMarker_ref_end",
   }
   for _, name in ipairs(marker_groups) do
     vim.api.nvim_set_hl(0, "@lsp.type." .. name, { link = "@punctuation.delimiter", default = true })
@@ -71,10 +76,18 @@ function M.apply_monochrome()
   -- Apply each token rule directly: fg/bg are already resolved hex.
   for _, rule in ipairs(theme_data.RULES[mode]) do
     local hl = { fg = rule.fg }
-    if rule.bold then hl.bold = true end
-    if rule.italic then hl.italic = true end
-    if rule.underline then hl.underline = true end
-    if rule.bg then hl.bg = rule.bg end
+    if rule.bold then
+      hl.bold = true
+    end
+    if rule.italic then
+      hl.italic = true
+    end
+    if rule.underline then
+      hl.underline = true
+    end
+    if rule.bg then
+      hl.bg = rule.bg
+    end
     vim.api.nvim_set_hl(0, "@lsp.type." .. rule.token, hl)
   end
 end
@@ -93,19 +106,21 @@ end
 
 function M.apply_treesitter_monochrome()
   local is_dark = vim.o.background == "dark"
-  local colors = is_dark and {
-    normal = "#e0e0e0",
-    muted = "#888888",
-    faint = "#666666",
-    faintest = "#555555",
-    code_bg = "#2a2a2a",
-  } or {
-    normal = "#000000",
-    muted = "#808080",
-    faint = "#b3b3b3",
-    faintest = "#cacaca",
-    code_bg = "#f5f5f5",
-  }
+  local colors = is_dark
+      and {
+        normal = "#e0e0e0",
+        muted = "#888888",
+        faint = "#666666",
+        faintest = "#555555",
+        code_bg = "#2a2a2a",
+      }
+    or {
+      normal = "#000000",
+      muted = "#808080",
+      faint = "#b3b3b3",
+      faintest = "#cacaca",
+      code_bg = "#f5f5f5",
+    }
 
   -- Session titles (headings) and document subtitle
   vim.api.nvim_set_hl(0, "@markup.heading.lex", { fg = colors.normal, bold = true })

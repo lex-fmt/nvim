@@ -60,24 +60,3 @@ jobs:
         run: |
           echo "wf-checks: $RESULT"
           test "$RESULT" = "success"
-
-  # luacheck is nvim-plugin-specific and NOT one of shipit's universal lint
-  # Langs (yaml/markdown/shell/actions/python/lex), so it stays an inline
-  # per-consumer job — the same exception the legacy test.yml carried ("only
-  # this consumer needs it"). Kept warnings-only (`|| true`, historical): it
-  # runs for signal without gating. Its check context (`Lua Lint`) is preserved
-  # verbatim so the ruleset entry needs no change.
-  lint:
-    name: Lua Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Install luacheck
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y lua5.3 liblua5.3-dev luarocks
-          sudo luarocks install luacheck
-
-      - name: Run luacheck
-        run: luacheck lua/ --no-unused-args --no-max-line-length || true

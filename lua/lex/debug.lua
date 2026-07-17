@@ -52,13 +52,28 @@ local function debug_token()
       local hl_info = vim.api.nvim_get_hl(0, { name = "@lsp.type." .. token_type })
       if hl_info and next(hl_info) then
         local def_parts = {}
-        if hl_info.link then table.insert(def_parts, "link=" .. hl_info.link) end
-        if hl_info.fg then table.insert(def_parts, string.format("fg=#%06x", hl_info.fg)) end
-        if hl_info.bg then table.insert(def_parts, string.format("bg=#%06x", hl_info.bg)) end
-        if hl_info.bold then table.insert(def_parts, "bold") end
-        if hl_info.italic then table.insert(def_parts, "italic") end
-        if hl_info.underline then table.insert(def_parts, "underline") end
-        table.insert(lines, string.format("  HL Def: %s", #def_parts > 0 and table.concat(def_parts, " ") or "(empty!)"))
+        if hl_info.link then
+          table.insert(def_parts, "link=" .. hl_info.link)
+        end
+        if hl_info.fg then
+          table.insert(def_parts, string.format("fg=#%06x", hl_info.fg))
+        end
+        if hl_info.bg then
+          table.insert(def_parts, string.format("bg=#%06x", hl_info.bg))
+        end
+        if hl_info.bold then
+          table.insert(def_parts, "bold")
+        end
+        if hl_info.italic then
+          table.insert(def_parts, "italic")
+        end
+        if hl_info.underline then
+          table.insert(def_parts, "underline")
+        end
+        table.insert(
+          lines,
+          string.format("  HL Def: %s", #def_parts > 0 and table.concat(def_parts, " ") or "(empty!)")
+        )
       else
         table.insert(lines, "  HL Def: (NOT DEFINED)")
       end
@@ -102,7 +117,7 @@ end
 -- Setup debug commands
 function M.setup()
   vim.api.nvim_create_user_command("LexDebugToken", debug_token, {
-    desc = "Debug semantic token under cursor"
+    desc = "Debug semantic token under cursor",
   })
 end
 

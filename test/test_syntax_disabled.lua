@@ -10,7 +10,6 @@
 
 local script_path = debug.getinfo(1).source:sub(2)
 local plugin_dir = vim.fn.fnamemodify(script_path, ":p:h:h")
-local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
 
 local function test_syntax_disabled()
   local errors = {}
@@ -34,13 +33,13 @@ local function test_syntax_disabled()
   -- Test 3: Check no syntax highlights at various positions
   -- Move cursor to different positions and check for lex.vim syntax groups
   local test_positions = {
-    { 1, 0 },   -- First line
-    { 3, 10 },  -- Line 3, col 10
-    { 5, 5 },   -- Line 5, col 5
+    { 1, 0 }, -- First line
+    { 3, 10 }, -- Line 3, col 10
+    { 5, 5 }, -- Line 5, col 5
   }
 
   for _, pos in ipairs(test_positions) do
-    local row, col = pos[1] - 1, pos[2]  -- 0-indexed for API
+    local row, col = pos[1] - 1, pos[2] -- 0-indexed for API
     local line_count = vim.api.nvim_buf_line_count(0)
 
     if row < line_count then
@@ -50,10 +49,10 @@ local function test_syntax_disabled()
         for _, syn in ipairs(inspect.syntax) do
           -- lex.vim uses groups like lexAbbrvBlock, lexPat, etc.
           if syn.hl_group and syn.hl_group:match("^lex") then
-            table.insert(errors, string.format(
-              "Found lex.vim syntax group '%s' at L%d:C%d",
-              syn.hl_group, row + 1, col + 1
-            ))
+            table.insert(
+              errors,
+              string.format("Found lex.vim syntax group '%s' at L%d:C%d", syn.hl_group, row + 1, col + 1)
+            )
           end
         end
       end

@@ -23,10 +23,7 @@ local lex = require("lex")
 lex.setup({ cmd = { "/nonexistent-lsp-binary" } })
 local before = count_bufwritepre()
 if before ~= 0 then
-  print(string.format(
-    "TEST_FAILED: expected 0 BufWritePre autocmds without format_on_save, got %d",
-    before
-  ))
+  print(string.format("TEST_FAILED: expected 0 BufWritePre autocmds without format_on_save, got %d", before))
   vim.cmd("cquit 1")
 end
 
@@ -34,10 +31,7 @@ end
 lex.setup({ cmd = { "/nonexistent-lsp-binary" }, format_on_save = true })
 local after = count_bufwritepre()
 if after ~= 1 then
-  print(string.format(
-    "TEST_FAILED: expected exactly 1 BufWritePre autocmd with format_on_save, got %d",
-    after
-  ))
+  print(string.format("TEST_FAILED: expected exactly 1 BufWritePre autocmd with format_on_save, got %d", after))
   vim.cmd("cquit 1")
 end
 

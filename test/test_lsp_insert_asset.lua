@@ -12,7 +12,8 @@ end
 
 local configs = require("lspconfig.configs")
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)

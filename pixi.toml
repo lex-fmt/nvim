@@ -38,9 +38,24 @@ provision-lexd = "./bin/shipit provision lexd"
 test-full = "git submodule update --init --recursive && app-bin/ci-provision-nvim.sh && app-bin/ci-fetch-deps.sh && cd test && TERM=dumb LEX_TREESITTER_PATH=/tmp/tree-sitter-lex PATH=\"$PIXI_PROJECT_ROOT/.nvim/bin:$HOME/.local/bin:$PATH\" bash run_tests.sh"
 
 [feature.lint.dependencies]
+# >>> shipit-managed lua lint toolchain (do not edit; regenerate via `shipit install`) >>>
+# The fleet-pinned lua lint toolchain (#547 Layer 1, TOL03-WS01 #972) —
+# delivered because this repo DECLARES a lua `[toolchains]` leg, which is what
+# makes the lua leg of `shipit lint` run (stylua + selene over `.lua` files).
+# A nvim plugin has no manifest the toolchain walk can find, so the signal rides
+# the `[toolchains]` declaration off the registry entry's provisions_signal
+# ("lua") — the tree-sitter mechanics on the lint axis. Both tools are on
+# conda-forge, so the managed lint env solves them cleanly and the lua legs stop
+# hard-failing (127) on a host without stylua/selene. If this repo no longer
+# declares a lua toolchain, delete this block and its
+# `pixi.toml#shipit-lua-lint-toolchain` entry in .shipit.toml's [managed] table
+# — a reconcile only ADDS toolchain blocks, it never retires one.
+stylua = "2.*"
+selene = "0.31.*"
+# <<< shipit-managed lua lint toolchain <<<
 # >>> shipit-managed lint deps (do not edit; regenerate via `shipit install`) >>>
-# The fleet-pinned lint toolchain (docs/legacy-prd/adoption.md in the
-# arthur-debert/shipit repo: the managed set owns the consumer environment).
+# The fleet-pinned lint toolchain (https://github.com/arthur-debert/shipit/blob/main/docs/legacy-prd/adoption.md:
+# the managed set owns the consumer environment).
 # Canonical versions live HERE — a bump is one data edit, rolled fleet-wide on
 # each consumer's next `shipit install` reconcile.
 ruff = "0.15.*"

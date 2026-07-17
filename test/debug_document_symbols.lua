@@ -73,13 +73,13 @@ end
 vim.wait(500)
 
 -- Set cursor position (line 12, column 5)
-vim.api.nvim_win_set_cursor(0, {12, 5})
+vim.api.nvim_win_set_cursor(0, { 12, 5 })
 print("✓ Cursor set to line 12, column 5")
 
 -- Request document symbols
 print("\n=== Requesting document symbols ===")
 local params = { textDocument = vim.lsp.util.make_text_document_params() }
-local result = vim.lsp.buf_request_sync(0, 'textDocument/documentSymbol', params, 2000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/documentSymbol", params, 2000)
 
 if not result or vim.tbl_isempty(result) then
   print("ERROR: No document symbols returned")
@@ -87,12 +87,11 @@ if not result or vim.tbl_isempty(result) then
 end
 
 print("\n=== DOCUMENT SYMBOLS OUTPUT ===\n")
-for client_id, response in pairs(result) do
+for _client_id, response in pairs(result) do
   if response.result and type(response.result) == "table" then
     print("Symbol count: " .. #response.result)
     print("\nAll symbols:")
-    for i, symbol in ipairs(response.result) do
-      local indent = ""
+    for _, symbol in ipairs(response.result) do
       local function print_symbol(sym, depth)
         local prefix = string.rep("  ", depth)
         print(prefix .. "- " .. sym.name .. " [" .. sym.kind .. "]")

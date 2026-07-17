@@ -57,7 +57,8 @@ local tmpdir = vim.fn.tempname()
 vim.fn.mkdir(tmpdir, "p")
 local host_path = tmpdir .. "/host.lex"
 local target_path = tmpdir .. "/extracted.lex"
-local host_text = "Doc\n===\n\nIntro paragraph.\n\nSection A:\n    First body line.\n    Second body line.\n\nAfter section.\n"
+local host_text =
+  "Doc\n===\n\nIntro paragraph.\n\nSection A:\n    First body line.\n    Second body line.\n\nAfter section.\n"
 local fh = io.open(host_path, "w")
 if not fh then
   print("TEST_FAILED: could not write host fixture")
@@ -74,13 +75,17 @@ require("lex").setup({})
 local function wait_for(predicate, timeout_ms)
   local started = vim.loop.hrtime()
   while (vim.loop.hrtime() - started) / 1e6 < timeout_ms do
-    if predicate() then return true end
+    if predicate() then
+      return true
+    end
     vim.cmd("sleep 50m")
   end
   return false
 end
 
-if not wait_for(function() return lsp_attached end, 10000) then
+if not wait_for(function()
+  return lsp_attached
+end, 10000) then
   print("TEST_FAILED: LSP did not attach within 10s")
   vim.cmd("cquit 1")
 end
@@ -116,13 +121,17 @@ vim.api.nvim_buf_set_mark(0, ">", 8, 22, {}) -- line 8, end-ish
 stub_ui_input("extracted.lex")
 require("lex.commands").extract_to_include({ range = 2 })
 -- Wait for the apply_workspace_edit + IPC + reload to settle.
-if not wait_for(function()
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-  for _, line in ipairs(lines) do
-    if line:find("lex.include src=", 1, true) then return true end
-  end
-  return false
-end, 5000) then
+if
+  not wait_for(function()
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    for _, line in ipairs(lines) do
+      if line:find("lex.include src=", 1, true) then
+        return true
+      end
+    end
+    return false
+  end, 5000)
+then
   print("TEST_FAILED: host buffer did not gain the include annotation")
   print("  buffer:")
   for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
@@ -137,7 +146,9 @@ if vim.fn.filereadable(target_path) ~= 1 then
 end
 local target_fh = io.open(target_path, "r")
 local target_text = target_fh and target_fh:read("*a") or ""
-if target_fh then target_fh:close() end
+if target_fh then
+  target_fh:close()
+end
 if not target_text:find("First body line.", 1, true) then
   print("TEST_FAILED: target text missing extracted body lines")
   print("  got: " .. vim.inspect(target_text))
@@ -154,7 +165,9 @@ vim.api.nvim_buf_set_mark(0, ">", 4, 15, {})
 stub_ui_input("https://elsewhere/foo.lex")
 last_notify = { msg = nil, level = nil }
 require("lex.commands").extract_to_include({ range = 2 })
-if not wait_for(function() return last_notify.msg ~= nil end, 5000) then
+if not wait_for(function()
+  return last_notify.msg ~= nil
+end, 5000) then
   print("TEST_FAILED: expected vim.notify call for URL-scheme rejection")
   vim.cmd("cquit 1")
 end

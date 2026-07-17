@@ -17,7 +17,8 @@ local configs = require("lspconfig.configs")
 
 -- Find the lexd-lsp binary
 local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
-local exe = vim.fn.exepath("lexd-lsp"); local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
+local exe = vim.fn.exepath("lexd-lsp")
+local lex_lsp_path = vim.env.LEX_LSP_PATH or (exe ~= "" and exe) or (project_root .. "/target/debug/lexd-lsp")
 
 if vim.fn.filereadable(lex_lsp_path) ~= 1 then
   print("TEST_FAILED: lexd-lsp binary not found at " .. lex_lsp_path)
@@ -44,7 +45,7 @@ local lsp_attached = false
 
 -- Setup LSP with callback
 lspconfig.lex_lsp.setup({
-  on_attach = function(client, bufnr)
+  on_attach = function(_client, _bufnr)
     lsp_attached = true
   end,
 })
@@ -80,7 +81,7 @@ vim.wait(500)
 
 -- Request document symbols
 local params = { textDocument = vim.lsp.util.make_text_document_params() }
-local result = vim.lsp.buf_request_sync(0, 'textDocument/documentSymbol', params, 2000)
+local result = vim.lsp.buf_request_sync(0, "textDocument/documentSymbol", params, 2000)
 
 if not result or vim.tbl_isempty(result) then
   print("TEST_FAILED: No document symbols result returned from LSP")
@@ -95,7 +96,9 @@ local function find_symbol(symbols, pattern)
     end
     if symbol.children then
       local found = find_symbol(symbol.children, pattern)
-      if found then return found end
+      if found then
+        return found
+      end
     end
   end
   return nil

@@ -84,10 +84,7 @@ end
 local function download_and_extract(tag, dest_dir)
   local deps = read_lex_deps()
   local repo = (deps and deps["tree-sitter-repo"]) or "lex-fmt/lex"
-  local url = string.format(
-    "https://github.com/%s/releases/download/%s/tree-sitter.tar.gz",
-    repo, tag
-  )
+  local url = string.format("https://github.com/%s/releases/download/%s/tree-sitter.tar.gz", repo, tag)
 
   local archive = dest_dir .. "/tree-sitter.tar.gz"
   local token = vim.env.LEX_GITHUB_TOKEN or vim.env.GITHUB_TOKEN
@@ -187,11 +184,7 @@ function M.setup(opts)
 
   local so_path, err = M.ensure_parser(opts)
   if not so_path then
-    vim.notify(
-      "Lex tree-sitter: " .. (err or "unknown error"),
-      vim.log.levels.WARN,
-      { title = "Lex" }
-    )
+    vim.notify("Lex tree-sitter: " .. (err or "unknown error"), vim.log.levels.WARN, { title = "Lex" })
     return false
   end
 
@@ -212,9 +205,9 @@ function M.setup(opts)
     group = augroup,
     pattern = "lex",
     callback = function(ev)
-      local ok, err = pcall(vim.treesitter.start, ev.buf, "lex")
+      local ok, start_err = pcall(vim.treesitter.start, ev.buf, "lex")
       if not ok then
-        vim.notify("Lex tree-sitter: " .. tostring(err), vim.log.levels.WARN, { title = "Lex" })
+        vim.notify("Lex tree-sitter: " .. tostring(start_err), vim.log.levels.WARN, { title = "Lex" })
       end
     end,
   })
@@ -222,9 +215,9 @@ function M.setup(opts)
   -- Enable for any already-open lex buffers
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "lex" then
-      local ok, err = pcall(vim.treesitter.start, buf, "lex")
+      local ok, start_err = pcall(vim.treesitter.start, buf, "lex")
       if not ok then
-        vim.notify("Lex tree-sitter: " .. tostring(err), vim.log.levels.WARN, { title = "Lex" })
+        vim.notify("Lex tree-sitter: " .. tostring(start_err), vim.log.levels.WARN, { title = "Lex" })
       end
     end
   end

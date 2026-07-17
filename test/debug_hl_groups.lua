@@ -3,7 +3,6 @@
 
 local script_path = debug.getinfo(1).source:sub(2)
 local plugin_dir = vim.fn.fnamemodify(script_path, ":p:h:h")
-local project_root = vim.fn.fnamemodify(plugin_dir, ":h:h")
 
 -- Open a lex file to trigger LSP and highlights
 vim.cmd("edit " .. plugin_dir .. "/comms/specs/benchmark/010-kitchensink.lex")
