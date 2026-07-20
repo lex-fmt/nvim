@@ -1,7 +1,7 @@
 -- Binary manager used by the Neovim plugin. Responsible for downloading the
 -- correct lexd-lsp release asset into ${PLUGIN_ROOT}/resources/ and returning
 -- the path so the LSP client can spawn it. resources/ is the single home for
--- all fetched lex artifacts (build-time deps.json fetches there too); bin/ is
+-- all fetched lex artifacts (`shipit stage` stages the grammar there too); bin/ is
 -- reserved for tooling shims. Binaries are versioned (lexd-lsp-vX.Y.Z) to
 -- keep upgrades atomic and the download uses GitHub release artifacts
 -- (tar.gz+zip). The helper falls back to the latest release if the requested

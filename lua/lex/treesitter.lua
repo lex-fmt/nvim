@@ -128,8 +128,8 @@ end
 function M.ensure_parser(opts)
   opts = opts or {}
   local plugin_root = get_plugin_root()
-  -- resources/ is the single home for fetched lex artifacts (deps.json fetches
-  -- the lexd-lsp binary + tree-sitter sources here too); bin/ is tooling-only.
+  -- resources/ is the single home for fetched lex artifacts (`shipit stage`
+  -- stages the tree-sitter sources here too); bin/ is tooling-only.
   local resources_dir = plugin_root .. "/resources"
 
   -- Local dev path: compile from source tree directly

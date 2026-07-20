@@ -5,7 +5,9 @@
 # runner where nothing outside pixi exists. The conda-forge `neovim` package is
 # the pynvim CLIENT library, NOT the editor, so the editor cannot ride the pixi
 # env — it is fetched here instead (the fleet's "self-provision inside the lane"
-# pattern; app-bin/ci-fetch-deps.sh does the same for lexd-lsp + the grammar).
+# pattern). lexd-lsp and the tree-sitter grammar do NOT need this: they arrive
+# as conda packages in the pixi env (conda-direct, ADR-0077) — lexd-lsp used in
+# place off the env's bin/, the grammar staged by `shipit stage`.
 #
 # The headless test harness (test/run_tests.sh) drives `nvim --headless -l
 # <script>.lua`, and `-l` (execute a Lua script) needs neovim >= 0.9 — the pin
