@@ -31,7 +31,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-15.2.0-h934c35e_19.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/uv-0.11.29-h2112641_0.conda
       - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/lex/linux-64/lexd-lsp-0.19.10-hb0f4dca_0.conda
-      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.11.4-h4616a5c_0.conda
+      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.12.0-h4616a5c_0.conda
       linux-aarch64:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-15.2.0-h8acb6b2_19.conda
@@ -39,12 +39,12 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libstdcxx-15.2.0-hef695bb_19.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/uv-0.11.29-hbe9c82f_0.conda
       - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/lex/linux-aarch64/lexd-lsp-0.19.10-he8cfe8b_0.conda
-      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.11.4-h4616a5c_0.conda
+      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.12.0-h4616a5c_0.conda
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-22.1.8-h55c6f16_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/uv-0.11.29-h11277c2_0.conda
       - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/lex/osx-arm64/lexd-lsp-0.19.10-h60d57d3_0.conda
-      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.11.4-h4616a5c_0.conda
+      - conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.12.0-h4616a5c_0.conda
   lint:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -1829,8 +1829,8 @@ packages:
   md5: bf7c8ad5943fb5e4dd2f2304f91ca887
   size: 4393916
   timestamp: 1784427305972
-- conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.11.4-h4616a5c_0.conda
-  sha256: 0a8be1593a449c0b8c2e37619e50977b73e7db1aac48b7b57517accf31c69fbe
-  md5: 747e8e93c6977955dccc1157b7d7dc2c
-  size: 45916
-  timestamp: 1784478805195
+- conda: https://storage.googleapis.com/shipit-artifacts-public/lex-fmt/tree-sitter-lex/noarch/tree-sitter-0.12.0-h4616a5c_0.conda
+  sha256: 1c31e0d13d0b00d8da3b872fc779af042b51e0fb9810f1525517e9a60911353a
+  md5: 93b2e95cf0e86e001214b6294f6b34d2
+  size: 56194
+  timestamp: 1785260720975

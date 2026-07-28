@@ -1,9 +1,9 @@
-@.claude/IMPORTANT-RELEASE.md
+@AGENTS.md
 
 # Releasing
 
-This repo participates in the lex release cascade. Cutting a release here is triggered automatically when lex or tree-sitter-lex releases (via the `on-upstream-released` handler workflow). nvim receives events from both upstreams; the handler re-checks all pins (`shared/lex-deps.json` — flat schema, `lexd-lsp` + `tree-sitter`) via `should-release`.
+nvim's release surface is NOTES-ONLY (`.shipit.toml` `[artifacts.nvim]`): the tag plus a gh-release carrying the rolled notes — no build, no bundle, no platform matrix. Cut one by dispatching `.github/workflows/shipit-release.yml` (`stage: full`, `version:` a semver or a bump word); `prepare` writes the tag and rolls `CHANGELOG/`, `publish` creates the gh-release. The tag is the version authority — `lua/lex/init.lua`'s `M.version` is a projection `prepare` rewrites.
 
-For a manual cut: push an annotated tag (`git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`). CI creates a GitHub Release; nvim users pin the plugin via the tag.
+Every user-visible change needs a `CHANGELOG/unreleased-<slug>.md` fragment: the cut REFUSES an empty release. `CHANGELOG.md` is generated from those fragments (`pixi run changelog render`) — never hand-edit it.
 
-Design + ops + gotchas: [arthur-debert/release/docs/lex-release-cascade.md](https://github.com/arthur-debert/release/blob/main/docs/lex-release-cascade.md).
+nvim is a LEAF — nothing depends on it, so no release cascade fires from here, and nothing bumps its pins for it either. It CONSUMES `lexd-lsp` and the tree-sitter grammar as conda packages (`.shipit.toml` `[artifact-deps]`); those versions are consumer-owned, bumped by hand in `pixi.toml`'s `[feature.shipit-artifacts.dependencies]` and then re-locked.

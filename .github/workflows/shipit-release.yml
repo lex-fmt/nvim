@@ -25,8 +25,9 @@ name: shipit-release
 # preflight refuses them for a plan that carries no build/sign stage. nvim is a
 # LEAF — nothing depends on it — so there is NO notify-downstreams endpoint and
 # NO downstream cascade FROM here (contrast tree-sitter-lex, an upstream that
-# dispatches into its consumers). The cross-repo cascade RECEIVER
-# (on-upstream-released.yml) is a SEPARATE concern, untouched by this cutover.
+# dispatches into its consumers). There is no cascade RECEIVER either: nvim's
+# artifact pins are consumer-owned (pixi.toml's
+# [feature.shipit-artifacts.dependencies]) and bumped by hand.
 #
 # Secrets — exactly the plan-required set (preflight: secrets = RELEASE_TOKEN):
 #   RELEASE_TOKEN  prepare's tag+branch push through the ruleset (a GITHUB_TOKEN

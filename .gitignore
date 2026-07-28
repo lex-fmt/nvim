@@ -46,23 +46,14 @@ luac.out
 __pycache__/
 *.pyc
 
-# fetch-deps stamps and downloaded resources
-# All fetched lex artifacts (lexd-lsp binary + compiled tree-sitter parser)
-# live here; bin/ is tooling-only.
-.deps
+# The staged tree-sitter grammar: `shipit stage` copies it here out of the
+# resolved pixi env prefix ([stage.tree-sitter] in .shipit.toml), so it exists
+# on a dev machine and in CI only — never in a user's plugin checkout.
 resources
 
 # Neovim editor the shipit test lane self-provisions (app-bin/ci-provision-nvim.sh)
 .nvim
 
-# bin/ is a tooling dir (release-managed shims); ignore everything except the
-# canonical bin/<verb> thin callers (per arthur-debert/release).
-/bin/*
-!/bin/check
-!/bin/changelog
-!/bin/changelog-add
-!/bin/changelog-cut
-!/bin/changelog-render
 .padz
 
 # >>> shipit-managed release-output ignores (do not edit; regenerate via `shipit install`) >>>
