@@ -206,9 +206,17 @@ For user documentation, see README.lex.
         unstaged checkout it FAILS rather than skipping — a drift check that
         quietly opts out is the bug it was written for.
 
-        Re-syncing after an upstream query change is a copy; the failure message
-        prints the exact command:
+        Re-syncing after an upstream query change is a copy, and the failure
+        message hands you the command. Content drift names the single file that
+        drifted, prints the diff, and prints a per-file `cp` with absolute
+        paths — source is whichever pinned upstream tree the test resolved
+        (`LEX_TREESITTER_PATH` if the lane exported it, else
+        `resources/tree-sitter-lex/queries`, else the pixi env copy):
 
-            cp resources/tree-sitter-lex/queries/*.scm queries/lex/
+            cp /…/resources/tree-sitter-lex/queries/injections.scm /…/queries/lex/injections.scm
 
         :: sh ::
+
+        File-set drift has no single copy to suggest, so it names the queries
+        instead: vendor the ones reported `not vendored`, delete the ones
+        reported `no longer upstream`.
