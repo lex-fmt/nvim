@@ -160,3 +160,63 @@ For user documentation, see README.lex.
         lex convert --to markdown <file>
         lex convert --to html <file>
         lex convert --to pdf --output <out> <file>
+
+8. Vendored Tree-sitter Queries
+
+    The plugin ships its own copy of the Lex tree-sitter queries at
+    `queries/lex/highlights.scm`, `injections.scm`, `folds.scm` and
+    `textobjects.scm`. That copy — not the staged
+    `resources/tree-sitter-lex/queries/` — is what
+    `vim.treesitter.query.get("lex", ...)` actually reads at runtime: Neovim
+    resolves `queries/<lang>/<name>.scm` off the runtimepath, the plugin root is
+    on the runtimepath, and `resources/` never is.
+
+    8.1. Why the copy stays
+
+        `resources/tree-sitter-lex` is gitignored and produced by `shipit stage`
+        out of the resolved pixi env, so it exists on a dev machine and in CI
+        only. Users install this plugin as a plain git checkout — lazy.nvim and
+        friends clone a tag — and have neither pixi nor the staged tree.
+        `lua/lex/treesitter.lua` downloads the grammar tarball at runtime into a
+        tempdir, compiles the parser, and deletes the tempdir, so the upstream
+        queries never land anywhere durable.
+
+        The committed `queries/lex/` is therefore the shipped artifact. Serving
+        the queries from the staged location instead would remove the drift
+        class below, but it would ship a plugin with no queries at all.
+
+    8.2. The drift guard
+
+        Vendoring costs one failure mode: change a query upstream in
+        tree-sitter-lex, bump the `tree-sitter` pin in `pixi.toml`, and the
+        plugin keeps serving the stale copy indefinitely, with no failure
+        anywhere. Injection highlighting rots silently.
+
+        `test/test_query_drift.lua` closes that hole. It runs in the normal test
+        lane and asserts three things, all fail-closed:
+
+        - the vendored and pinned-upstream file sets match, so an added or
+          removed upstream query is drift too
+        - each vendored file is byte-identical to its pinned upstream twin
+        - the runtimepath resolves to the vendored file, so equality between the
+          two copies says something about the query Neovim actually serves
+
+        The test needs the staged tree, which `pixi run --locked test-full`
+        produces via `./bin/shipit stage` before running the suite. On an
+        unstaged checkout it FAILS rather than skipping — a drift check that
+        quietly opts out is the bug it was written for.
+
+        Re-syncing after an upstream query change is a copy, and the failure
+        message hands you the command. Content drift names the single file that
+        drifted, prints the diff, and prints a per-file `cp` with absolute
+        paths — source is whichever pinned upstream tree the test resolved
+        (`LEX_TREESITTER_PATH` if the lane exported it, else
+        `resources/tree-sitter-lex/queries`, else the pixi env copy):
+
+            cp /…/resources/tree-sitter-lex/queries/injections.scm /…/queries/lex/injections.scm
+
+        :: sh ::
+
+        File-set drift has no single copy to suggest, so it names the queries
+        instead: vendor the ones reported `not vendored`, delete the ones
+        reported `no longer upstream`.

@@ -12,6 +12,7 @@ NONE_INIT_TESTS=(
 	test_lsp_trust_prompt.lua
 	test_treesitter.lua
 	test_injections.lua
+	test_query_drift.lua
 	test_table_highlighting.lua
 	test_format_on_save.lua
 	test_theme.lua
@@ -46,6 +47,7 @@ TESTS=(
 	test_lsp_document_links.lua
 	test_treesitter.lua
 	test_injections.lua
+	test_query_drift.lua
 	test_table_highlighting.lua
 	test_table_navigation.lua
 	test_lsp_reorder_footnotes.lua
