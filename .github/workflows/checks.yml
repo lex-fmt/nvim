@@ -9,9 +9,9 @@ name: Checks
 # implementation a laptop runs. The block is consumed by the floating major ref
 # @v1, per the ADR-0010 publishing convention.
 #
-# The release caller (shipit-release.yml) and the cross-repo cascade RECEIVER
-# (on-upstream-released.yml) stay on their own paths — out of scope for this
-# quality-checks cutover.
+# The release caller (shipit-release.yml) stays on its own path. There is no
+# cross-repo cascade RECEIVER any more: nvim's artifact pins are consumer-owned
+# (pixi.toml's [feature.shipit-artifacts.dependencies]) and bumped by hand.
 
 on:
   push:

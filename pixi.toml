@@ -11,7 +11,6 @@ test = "./bin/shipit test"
 # <<< shipit-managed test task <<<
 # >>> shipit-managed tasks (do not edit; regenerate via `shipit install`) >>>
 changelog = "./bin/shipit changelog"
-lint = "./bin/shipit lint"
 logs = "./bin/shipit logs"
 # <<< shipit-managed tasks <<<
 
@@ -51,12 +50,13 @@ test-full = "git submodule update --init --recursive && app-bin/ci-provision-nvi
 #                 (osx-arm64 / linux-64 / linux-aarch64). Consumed IN PLACE
 #                 from the env's `bin/`; nothing is staged or bundled.
 #   tree-sitter — the Lex grammar (lex-fmt/tree-sitter-lex), a NOARCH data
-#                 package shipping `share/tree-sitter/{src,queries,…}`. Staged
-#                 into `resources/tree-sitter-lex` by `[stage.tree-sitter]`;
-#                 the plugin compiles the C `src/` into a parser locally, which
-#                 is why nvim needs no `.wasm` (the package ships none).
+#                 package shipping `share/tree-sitter/{src,queries,…}` plus
+#                 `tree-sitter-lex.wasm` for the editor consumers that cannot
+#                 compile C. Staged into `resources/tree-sitter-lex` by
+#                 `[stage.tree-sitter]`; nvim compiles the C `src/` into a
+#                 parser locally and never loads the wasm.
 lexd-lsp = "==0.19.10"
-tree-sitter = "==0.11.4"
+tree-sitter = "==0.12.0"
 
 [feature.lint.dependencies]
 # >>> shipit-managed lua lint toolchain (do not edit; regenerate via `shipit install`) >>>
@@ -98,6 +98,9 @@ lefthook = "2.1.*"
 # <<< shipit-managed lint deps <<<
 
 [feature.lint.tasks]
+# >>> shipit-managed lint task (do not edit; regenerate via `shipit install`) >>>
+lint = "./bin/shipit lint"
+# <<< shipit-managed lint task <<<
 # The wf-checks LINT LANE's run (ADP02-WS03): the lint toolchain
 # (ruff/shfmt/prettier/markdownlint/actionlint/yamllint) lives in THIS feature's
 # env, so the lane task must resolve into the lint env — the managed bare `lint`

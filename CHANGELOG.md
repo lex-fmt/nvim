@@ -4,6 +4,39 @@
 
 ## Unreleased
 
+- Dev/CI now consume `lexd-lsp` and the tree-sitter grammar as conda packages
+  from each producer repo's channel (conda-direct, shipit ADR-0077) instead of
+  the `deps.json` + `fetch-deps` download bootstrap, which is retired. The
+  end-user install path (`shared/lex-deps.json` + `lua/lex/binary.lua`) is
+  unchanged.
+- The test lane now fails when the vendored `queries/lex/*.scm` copies drift
+  from the pinned upstream grammar's queries (`test/test_query_drift.lua`).
+  nvim resolves queries off the runtimepath, so the vendored copies — not the
+  staged `resources/tree-sitter-lex/queries/` — are what the plugin actually
+  serves; nothing checked that they still matched upstream.
+- Remove the last residue of the retired `arthur-debert/release` tooling, all of
+  which still presented itself as the convention:
+  - the root `UNRELEASED.md` (its notes now live in `CHANGELOG/unreleased-*.md`,
+    the only form the release reads — a cut with notes only in `UNRELEASED.md`
+    refused as empty);
+  - the `/bin/*` `.gitignore` block, which silently ignored any new file under
+    `bin/`, including one a `shipit install` reconcile writes;
+  - `bin/pr-loop-guard`, a `PreToolUse` hook that denied `gh pr create` unless a
+    sentinel was armed by a `gh-pr-review-loop` skill this repo no longer has;
+  - `.claude/IMPORTANT-RELEASE.md`, which pointed agents at `release-core`
+    commands that do not exist here, and was the only thing `CLAUDE.md`
+    imported — so a session got that playbook and never `AGENTS.md`;
+  - `.github/workflows/on-upstream-released.yml`, the cascade receiver calling
+    `arthur-debert/release`'s retired `cascade-handler.yml@v3`. nvim's artifact
+    pins are consumer-owned and bumped by hand.
+- CI and releases now run on shipit: the checks workflow runs the declared
+  `lint` and `test` lanes, and the release is notes-only — the tag plus a
+  gh-release carrying the rolled notes.
+- Bump the `tree-sitter` grammar pin to `0.12.0`, the first release whose conda
+  payload carries `tree-sitter-lex.wasm` for the editor consumers. nvim keeps
+  compiling the staged C `src/` into a parser and does not load the wasm; it
+  arrives as part of the whole-directory `share/tree-sitter` stage.
+
 ## 0.12.3 - 2026-06-20
 
 - Download lexd-lsp and compile the tree-sitter parser into resources/ instead of bin/
